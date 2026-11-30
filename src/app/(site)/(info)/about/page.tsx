@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import { getBusiness, pageMetadata } from '@/server/services/cms';
@@ -14,6 +15,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
+  const content = await getServiceContent("about");
   const biz = await getBusiness();
   const addr = biz.address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const addrMain = addr[0] ?? 'Leeds, West Yorkshire';
@@ -29,7 +31,8 @@ export default async function AboutPage() {
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>About us</span></div>
 <h1 className="disp">Small dealer. <em>Proper bikes.</em></h1>
-<p className="lede">GearUp is an independent used motorbike dealer. We hand-pick every bike, prep it in our own workshop and sell it with a warranty. Then we deliver it nationwide.</p>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ctas"><Link href="/used-bikes" className="btn btn-red">See the {inStock} bikes in stock <Icon name="right" /></Link><a href="#reviews" className="btn btn-ghost">Read our reviews</a></div>
 <span className="stamp">Independent · Leeds based</span>
 </div>
@@ -43,10 +46,10 @@ export default async function AboutPage() {
 <div className="prose">
 <p>We started GearUp because buying a used bike should not feel like a gamble.</p>
 <p>We are a small team, and we keep stock small on purpose. Around 20 bikes at a time means we know every one of them. We know where it came from, what we have done to it and how it rides.</p>
-<p>Every bike goes through our own workshop before it goes on sale. It gets an HPI check, a 120-point inspection and any work it needs. If a bike does not meet our standard, we do not sell it.</p>
-<p>You do not have to live nearby. We film a walkaround of every bike, take a £99 reservation online and deliver nationwide.</p>
+<p>Ask the team which history checks, workshop records and service documents are available for the bike you have in mind.</p>
+<p>You do not have to live nearby. Contact us for walkarounds, reservations and delivery arrangements.</p>
 </div>
-<div className="sig"><span className="av">GU</span><span><b>Owner, GearUp Motorcycles</b><small>Name and photo to follow</small></span></div>
+<div className="sig"><span className="av">GU</span><span><b>Owner, GearUp Motorcycles</b></span></div>
 </div>
 <div className="collage">
 <img className="c1" src="/assets/images/lifestyle/mechanic-engine.webp" alt="Mechanic working on a motorbike engine" />
@@ -57,7 +60,7 @@ export default async function AboutPage() {
 </div>
 <div className="numbers">
 <div><b>{inStock}</b><small>Bikes in stock<span>Hand-picked, not bought in bulk</span></small></div>
-<div><b>120</b><small>Point inspection<span>On every bike before sale</span></small></div>
+<div><b>120</b><small>Point inspection<span>Workshop preparation checklist</span></small></div>
 <div><b>30</b><small>Day warranty<span>Included on every bike</span></small></div>
 <div><b>4.2</b><small>On Trustpilot<span>Rated Great from 22 reviews</span></small></div>
 </div>
@@ -65,12 +68,12 @@ export default async function AboutPage() {
 </section>
 <section className="sec paper">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Our promises</span><h2 className="disp">What you get <em>every time</em></h2><p>No small print games. This comes with every bike we sell.</p></div><Link href="/warranty" className="btn btn-ink">Warranty details <Icon name="right" /></Link></div>
+<div className="sh"><div><span className="tag">Our promises</span><h2 className="disp">Buying <em>from GearUp</em></h2><p>Ask us about the preparation, cover and delivery available for your bike.</p></div><Link href="/warranty" className="btn btn-ink">Warranty details <Icon name="right" /></Link></div>
 <div className="grid3 promises">
 <div className="icard"><div className="ic red"><Icon name="search" /></div><h3>Hand-picked stock</h3><p>We choose every bike ourselves. No auction job lots, no bikes we would not ride.</p></div>
-<div className="icard"><div className="ic red"><Icon name="wrench" /></div><h3>Prepped in our workshop</h3><p>Our own technicians inspect, service and fix each bike. You get the report.</p></div>
+<div className="icard"><div className="ic red"><Icon name="wrench" /></div><h3>Prepped in our workshop</h3><p>Ask our workshop about the preparation recorded for your chosen bike.</p></div>
 <div className="icard"><div className="ic red"><Icon name="shield" /></div><h3>Warranty as standard</h3><p>30 days on every bike. Free extended warranty on selected bikes, marked in red.</p></div>
-<div className="icard"><div className="ic"><Icon name="doc" /></div><h3>HPI checked</h3><p>No outstanding finance, not stolen, not written off. Checked before it goes on sale.</p></div>
+<div className="icard"><div className="ic"><Icon name="doc" /></div><h3>Vehicle history</h3><p>Ask for the available finance, theft and write-off check records.</p></div>
 <div className="icard"><div className="ic"><Icon name="truck" /></div><h3>Delivered UK-wide</h3><p>Nationwide delivery priced per mile from our showroom. Ask us for a price.<br /><Link href="/contact" className="lnk">Get a delivery price <Icon name="right" /></Link></p></div>
 <div className="icard"><div className="ic"><Icon name="left" /></div><h3>14-day money back</h3><p>Bought online and it is not right? Return the bike within 14 days for your money back.</p></div>
 </div>
@@ -81,10 +84,10 @@ export default async function AboutPage() {
 <div className="ib-body">
 <span className="sh" style={{ margin: 0 }}><span className="tag">How we prep a bike</span></span>
 <h2 className="disp" style={{ fontSize: '60px', marginTop: '12px' }}>From trade-in <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>to ready to ride</em></h2>
-<p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>Every bike follows the same route through our workshop before you see it online.</p>
+<p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>These are the areas our team considers when preparing a motorcycle.</p>
 <ol className="prep-steps">
 <li><span><b>HPI and history check</b><span>Finance, theft and write-off checks, plus the service book and MOT history.</span></span></li>
-<li><span><b>120-point inspection</b><span>Engine, brakes, chassis, electrics and tyres, all signed off by a technician.</span></span></li>
+<li><span><b>120-point inspection</b><span>Engine, brakes, chassis, electrics and tyres, covered by the preparation checklist.</span></span></li>
 <li><span><b>Service and fix</b><span>Anything that fails gets put right. Fresh MOT where needed.</span></span></li>
 <li><span><b>Valet, photos and video</b><span>Cleaned, photographed and filmed, marks and all. Then it goes online.</span></span></li>
 </ol>
@@ -95,10 +98,10 @@ export default async function AboutPage() {
 <div className="wrap">
 <div className="sh"><div><span className="tag">The team</span><h2 className="disp">The people <em>behind the bikes</em></h2><p>A small crew who answer the phone, fix the bikes and drive the van.</p></div><Link href="/contact" className="lnk">Get in touch <Icon name="right" /></Link></div>
 <div className="team">
-<div className="member"><span className="av">OW</span><div><b>Owner</b><small>Buying and sales</small><p>Picks every bike that comes into stock.</p><small className="ph">Name and photo to follow</small></div></div>
-<div className="member"><span className="av">SA</span><div><b>Sales</b><small>Sales and finance</small><p>Your first call for viewings, finance and part-exchange.</p><small className="ph">Name and photo to follow</small></div></div>
-<div className="member"><span className="av">WT</span><div><b>Workshop technician</b><small>Prep, servicing and MOT</small><p>Runs the 120-point inspection on every bike.</p><small className="ph">Name and photo to follow</small></div></div>
-<div className="member"><span className="av">DD</span><div><b>Delivery driver</b><small>UK-wide delivery</small><p>Brings your bike safely to your door.</p><small className="ph">Name and photo to follow</small></div></div>
+<div className="member"><span className="av">OW</span><div><b>Owner</b><small>Buying and sales</small><p>Picks every bike that comes into stock.</p></div></div>
+<div className="member"><span className="av">SA</span><div><b>Sales</b><small>Sales and finance</small><p>Your first call for viewings, finance and part-exchange.</p></div></div>
+<div className="member"><span className="av">WT</span><div><b>Workshop technician</b><small>Prep, servicing and MOT</small><p>Handles servicing, preparation and inspection enquiries.</p></div></div>
+<div className="member"><span className="av">DD</span><div><b>Delivery driver</b><small>UK-wide delivery</small><p>Brings your bike safely to your door.</p></div></div>
 </div>
 </div>
 </section>

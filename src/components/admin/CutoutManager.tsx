@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { setBikeCutout } from '@/app/admin/(panel)/stock/bike-actions';
@@ -16,10 +16,7 @@ export function CutoutManager({ bikeId, url }: { bikeId: string; url: string | n
     if (!['image/png', 'image/webp'].includes(file.type)) return setBusy('Use a PNG or WebP with a transparent background.');
     setBusy('Uploading…');
     try {
-      const blob = await upload(`bikes/${bikeId}/cutout/${file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`, file, {
-        access: 'public',
-        handleUploadUrl: '/api/admin/upload',
-      });
+      const blob = await uploadStaffMedia(`bikes/${bikeId}/cutout/${file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`, file);
       await setBikeCutout(bikeId, blob.url);
       setBusy('');
       router.refresh();
@@ -37,7 +34,11 @@ export function CutoutManager({ bikeId, url }: { bikeId: string; url: string | n
         </div>
         <label className="adm-btn adm-btn-sm">
           {busy || (url ? 'Replace' : '+ Upload cut-out')}
-          <input type="file" accept="image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+          <input type="file" accept="image/png,image/webp" hidden disabled={busy === 'Uploading…'} onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = '';
+              void onFile(file);
+            }} />
         </label>
       </div>
       {url ? (

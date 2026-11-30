@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { footerNav, mobileNav } from '@/lib/navigation';
+import { footerNav } from '@/lib/navigation';
+import { getNavigation } from '@/server/services/navigation';
 import { site } from '@/lib/site';
 import { telHref, waHref, type Business } from '@/lib/cms';
 import { getBusiness } from '@/server/services/cms';
@@ -10,6 +11,7 @@ import { SocialLinks } from './SocialLinks';
 
 export async function Footer({ business }: { business?: Business } = {}) {
   const biz = business ?? await getBusiness();
+  const navigation = await getNavigation();
   const wa = waHref(biz.whatsapp);
   return (
     <>
@@ -46,11 +48,11 @@ export async function Footer({ business }: { business?: Business } = {}) {
             </p>
             <SocialLinks socials={biz.socials} />
           </div>
-          {footerNav.map((col) => (
+          {footerNav.map((col, index) => (
             <div key={col.title}>
               <h5>{col.title}</h5>
               <ul>
-                {col.links.map((l) => (
+                {navigation[`footer${index}`].filter(item => item.visible).map((l) => (
                   <li key={l.href}>
                     <Link href={l.href}>{l.label}</Link>
                   </li>
@@ -97,13 +99,7 @@ export async function Footer({ business }: { business?: Business } = {}) {
           Find a bike <Icon name="right" />
         </Link>
       </nav>
-      <div className="mnav" aria-label="Mobile menu">
-        {mobileNav.map((l) => (
-          <Link key={l.href} href={l.href}>
-            {l.label}
-          </Link>
-        ))}
-      </div>
+
     </>
   );
 }

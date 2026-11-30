@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   const validationError = validateLead(input);
   if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
   // Store explicit consent flags independently of the human-readable checkbox labels.
-  for (const key of ['financeEligibility', 'financeSearch', 'privacyAcknowledged', 'insuranceSharing']) {
+  for (const key of ['financeEligibility', 'financeSearch', 'privacyAcknowledged', 'insuranceContactConsent']) {
     if (key in input.values) input.fields[key] = input.values[key];
   }
 

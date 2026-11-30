@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
@@ -10,6 +11,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DeliveryPage() {
+  const content = await getServiceContent("delivery");
   const business = await getBusiness();
   return <div className="pg-delivery">
     <section className="phero">
@@ -17,7 +19,8 @@ export default async function DeliveryPage() {
       <div className="wrap delivery-intro">
         <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Delivery</span></div>
         <h1 className="disp">Your bike.<br /><em>Delivered.</em></h1>
-        <p className="lede">Nationwide delivery or collection from GearUp. Tell us which bike you want and where it needs to go, and we’ll confirm the arrangements with you.</p>
+        <p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
         <div className="ctas"><Link href="/contact#enquiry" className="btn btn-red">Request a delivery quote <Icon name="right" /></Link><a href={telHref(business.phone)} className="btn btn-ghost"><Icon name="phone" />Call Us</a></div>
       </div>
     </section>

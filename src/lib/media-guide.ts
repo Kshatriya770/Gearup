@@ -7,9 +7,9 @@
 export const PHOTO_MAX_SIDE = { main: 2000, detail: 2000, receipt: 2400, promo: 2000 } as const;
 
 export const VIDEO_LIMITS = {
-  maxBytes: 500 * 1024 * 1024,
+  maxBytes: 50 * 1024 * 1024,
   types: ['video/mp4', 'video/quicktime', 'video/webm'],
-  label: 'MP4 or MOV, up to 500 MB',
+  label: 'MP4, MOV or WebM, up to 50 MB',
 } as const;
 
 export const mediaGuide: { title: string; points: string[] }[] = [

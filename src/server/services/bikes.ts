@@ -1,4 +1,5 @@
 import 'server-only';
+import { checkDate, publicHistory, publicListingCopy } from '@/lib/bike-evidence';
 import { unstable_cache } from 'next/cache';
 import type { Prisma } from '@/generated/prisma/client';
 import type { Bike, BikeBadge, BikeDetail, Photo } from '@/types';
@@ -35,7 +36,9 @@ function photosOf(b: BikeRow, kind: 'main' | 'detail' | 'receipt'): Photo[] {
 
 function toBike(b: BikeRow): Bike {
   const gallery = photosOf(b, 'main');
-  const hasDetail = Boolean(b.headline || b.description || gallery.length > 1);
+  const hpiDate = checkDate(b.hpiClearAt, b.hpiReference);
+  const inspectionDate = checkDate(b.inspectionCompletedAt, b.inspectionReference);
+  const hasDetail = Boolean(hpiDate || inspectionDate || b.history.length || b.headline || b.description || b.videoUrl || b.photos.some((photo) => photo.kind !== 'main') || gallery.length > 1);
 
   const detail: BikeDetail | undefined = hasDetail
     ? {
@@ -50,12 +53,13 @@ function toBike(b: BikeRow): Bike {
         detailPhotos: photosOf(b, 'detail'),
         receipts: photosOf(b, 'receipt'),
         video: b.videoUrl ?? undefined,
-        headline: b.headline ?? '',
-        overview: (b.description ?? '').split(/\n\s*\n/).filter(Boolean),
-        features: b.features,
+        headline: publicListingCopy(b.headline),
+        overview: (b.description ?? '').split(/\n\s*\n/).map(publicListingCopy).filter(Boolean),
+        features: b.features.map(publicListingCopy).filter(Boolean),
         spec: (b.specRows as [string, string][] | null) ?? [],
-        inspection: (b.inspectionReport as BikeDetail['inspection'] | null) ?? { date: '', results: [] },
-        history: b.history.map((h) => [h.title, h.note ?? ''] as [string, string]),
+        hpiDate,
+        inspection: inspectionDate ? { date: inspectionDate } : null,
+        history: publicHistory(b.history).map((h) => [h.title, h.note ?? ''] as [string, string]),
       }
     : undefined;
 
@@ -82,9 +86,9 @@ function toBike(b: BikeRow): Bike {
     cutout: b.cutoutUrl ?? undefined,
     condition: b.condition,
     licence: b.licence ?? undefined,
-    seoTitle: b.seoTitle ?? undefined,
-    seoDescription: b.seoDescription ?? undefined,
-    highlights: b.highlights.length ? b.highlights : undefined,
+    seoTitle: publicListingCopy(b.seoTitle) || undefined,
+    seoDescription: publicListingCopy(b.seoDescription) || undefined,
+    highlights: b.highlights.map(publicListingCopy).filter(Boolean),
     detail,
   };
 }

@@ -30,7 +30,7 @@ export function validateLead(input: Submission, now = new Date()): string | null
     if (!input.bikeSlug && !v.ireg?.trim()) return 'Please enter the bike registration or select a GearUp bike.';
     if (required({ idob: 'date of birth', ilic: 'licence', ipc: 'postcode', icov: 'cover' }) || !birthDate(v.idob) || birthDate(v.idob)! >= now) return 'Please complete your date of birth, licence, postcode and cover details.';
     if (!input.email || (input.phone?.replace(/\D/g, '').length ?? 0) < 7) return 'Please add your email and mobile number.';
-    if (v.insuranceSharing !== 'yes') return 'Please agree to sharing your details before requesting insurance help.';
+    if (v.insuranceContactConsent !== 'yes') return 'Please agree to GearUp contacting you about this insurance enquiry.';
   }
   if (input.type === 'workshop') {
     if (!workshopDates(now).some((d) => d.value === v.wdt)) return 'Please select an available future date. Refresh the page if it has been open overnight.';

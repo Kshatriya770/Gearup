@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
 import { FaqList } from '@/components/cms/FaqList';
@@ -10,11 +11,12 @@ import '@/styles/pages/warranty.css';
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/warranty', {
   title: 'Warranty and 120-Point Inspection',
-  description: 'Every GearUp bike comes with 30 days warranty and a 120-point inspection. Selected bikes include 3, 6, 12 or 24 months cover free.',
+  description: 'Explore warranty information and our workshop checklist. Ask about the preparation records and cover available for your bike.',
 });
 }
 
 export default async function WarrantyPage() {
+  const content = await getServiceContent("warranty");
   const bikes = await getPublicBikes();
   const demo = bikes.find((b) => b.badge?.kind === 'warranty') ?? bikes[0];
   return (
@@ -27,7 +29,8 @@ export default async function WarrantyPage() {
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Warranty &amp; inspection</span></div>
 <h1 className="disp">Warranty <em>&amp; inspection</em></h1>
-<p className="lede">Every bike we sell passes a 120-point inspection and an HPI check, and leaves with 30 days&apos; warranty. Selected bikes include up to 24 months free.</p>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ctas">
 <a href="#inspection" className="btn btn-red">See the 120 checks <Icon name="right" /></a>
 <a href="#claim" className="btn btn-ghost">Make a claim</a>
@@ -125,7 +128,7 @@ export default async function WarrantyPage() {
 </section>
 <section className="sec paper" id="inspection">
 <div className="wrap">
-<div className="sh"><div><span className="tag">120-point inspection</span><h2 className="disp">Every check, <em>in full</em></h2><p>Before a bike goes on sale our technicians work through all 120 checks. If something fails, we fix it or the bike does not go on sale. Each bike&apos;s report is on its page.</p></div><Link href={demo ? `/used-bikes/${demo.slug}` : '/used-bikes'} className="lnk">See an example report <Icon name="right" /></Link></div>
+<div className="sh"><div><span className="tag">120-point inspection</span><h2 className="disp">Every check, <em>in full</em></h2><p>This is the workshop preparation checklist. Contact our team for the checks completed and documents available for a particular motorcycle.</p></div><Link href="/contact" className="lnk">Ask about a bike <Icon name="right" /></Link></div>
 <div className="ibar">
 <a href="#c1"><b>24</b><small>Engine &amp; drivetrain</small></a>
 <a href="#c2"><b>16</b><small>Brakes &amp; ABS</small></a>

@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { addPhotos, addPromosToBike, deletePhoto, movePhoto, updatePhotoCaption } from '@/app/admin/(panel)/stock/bike-actions';
@@ -99,7 +99,7 @@ export function PhotoManager({ bikeId, kind, photos }: { bikeId: string; kind: K
             ? await applyFrame(file, c.maxSide)
             : await resizeImage(file, c.maxSide);
         const safe = small.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-        const blob = await upload(`bikes/${bikeId}/${kind}/${safe}`, small, { access: 'public', handleUploadUrl: '/api/admin/upload' });
+        const blob = await uploadStaffMedia(`bikes/${bikeId}/${kind}/${safe}`, small);
         done.push({ url: blob.url, caption: '' });
       }
     } catch (e) {
@@ -181,7 +181,7 @@ export function PhotoManager({ bikeId, kind, photos }: { bikeId: string; kind: K
                 cleaned.map((f) => (toClean.includes(f) ? resizeImage(f, c.maxSide) : Promise.resolve(f))),
               );
               await uploadFiles(ready, true);
-            })();
+            })().catch(() => setError('Could not prepare this document. Choose a JPEG, PNG or WebP photo and try again.'));
           }}
         />
       )}

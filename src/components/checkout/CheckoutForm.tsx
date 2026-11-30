@@ -88,7 +88,7 @@ export function CheckoutForm({ bike, me, deposit }: { bike?: CheckoutBike; me: M
             <div className="fl">
               <label htmlFor="mb">Mobile</label>
               <input id="mb" name="phone" defaultValue={me.phone} placeholder="07..." required autoComplete="tel" />
-              <small>We will text your order updates here.</small>
+              <small>Our team can contact you here about your order.</small>
             </div>
           </div>
         </div>

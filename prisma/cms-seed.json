@@ -51,7 +51,7 @@
   {
    "section": "warranty",
    "question": "Can I see the inspection report?",
-   "answer": "Yes. Every bike's 120-point report is on its bike page.",
+   "answer": "Ask our team for the recorded checks and reports available for the motorcycle you are considering.",
    "sortOrder": 4
   },
   {
@@ -129,7 +129,7 @@
   {
    "section": "insurance",
    "question": "Do I need insurance before I collect my bike?",
-   "answer": "Yes. You must be insured to ride away or have the bike delivered to the road. Get a quote here and set the start date to your collection or delivery day.",
+   "answer": "Arrange cover directly with your insurer for your intended collection or delivery date. The GearUp enquiry form can help you request bike details; it does not provide a quote or insurance cover.",
    "sortOrder": 0
   },
   {
@@ -225,7 +225,7 @@
   {
    "section": "faq-buying",
    "question": "What checks has every bike had?",
-   "answer": "An HPI check, our 120-point inspection, an MOT where needed and a full valet.",
+   "answer": "Check the individual listing and ask our team which history checks, workshop records and MOT details are available for that motorcycle.",
    "sortOrder": 2
   },
   {

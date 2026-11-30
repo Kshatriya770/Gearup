@@ -29,7 +29,7 @@ import type { Bike } from '@/types';
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/used-bikes', {
   title: 'Motorbikes for Sale',
-  description: 'Browse quality used motorbikes. Every bike HPI checked, inspected and warranted, with finance, part-exchange and UK delivery.',
+  description: 'Browse used motorbikes with finance, part-exchange and UK delivery. See photos, mileage and available history for each bike.',
 });
 }
 
@@ -37,12 +37,13 @@ type Props = { searchParams: Promise<SearchParams> };
 
 function Option({ href, on, label, count }: { href: string; on: boolean; label: string; count: number }) {
   return (
-    <Link href={href} scroll={false} className={`fopt${count === 0 && !on ? ' empty' : ''}`} aria-pressed={on} rel="nofollow">
+    <Link href={href} scroll={false} className={`fopt${count === 0 && !on ? ' empty' : ''}`} rel="nofollow">
       <span>
         <input type="checkbox" checked={on} readOnly tabIndex={-1} aria-hidden="true" />
         {label}
       </span>
       <i>{count}</i>
+      <span className="screen-reader-only">{on ? 'Remove this filter' : 'Apply this filter'}</span>
     </Link>
   );
 }
@@ -193,7 +194,7 @@ export default async function UsedBikesPage({ searchParams }: Props) {
               Motorbikes <em>in stock</em>
             </h1>
             <p className="lede">
-              {all.length} bikes ready to ride. Every one HPI checked, 120-point inspected and sold with warranty. Reserve any bike online for £99.
+              {all.length} bikes in stock. View photos, specifications and available records for each bike. Reserve any bike online for £99.
             </p>
           </div>
           <div className="pbox">
@@ -207,17 +208,17 @@ export default async function UsedBikesPage({ searchParams }: Props) {
 
       <section className="sec" style={{ paddingTop: 40 }}>
         <div className="wrap">
-          <div className="ntabs" role="tablist" aria-label="New or used">
-            <Link href={toggleHref(sp, 'condition')} scroll={false} className={!f.condition ? 'on' : undefined}>
+          <nav className="ntabs" aria-label="Bike condition">
+            <Link href={toggleHref(sp, 'condition')} scroll={false} aria-current={!f.condition ? 'page' : undefined} className={!f.condition ? 'on' : undefined}>
               All bikes <i>{usedCount + newCount}</i>
             </Link>
-            <Link href={setHref(sp, 'condition', 'used')} scroll={false} className={f.condition === 'used' ? 'on' : undefined}>
+            <Link href={setHref(sp, 'condition', 'used')} scroll={false} aria-current={f.condition === 'used' ? 'page' : undefined} className={f.condition === 'used' ? 'on' : undefined}>
               Used <i>{usedCount}</i>
             </Link>
-            <Link href={setHref(sp, 'condition', 'new')} scroll={false} className={f.condition === 'new' ? 'on' : undefined}>
+            <Link href={setHref(sp, 'condition', 'new')} scroll={false} aria-current={f.condition === 'new' ? 'page' : undefined} className={f.condition === 'new' ? 'on' : undefined}>
               New <i>{newCount}</i>
             </Link>
-          </div>
+          </nav>
           <div className="chips" style={{ marginBottom: 26 }}>
             <Link href="/used-bikes" scroll={false} className={`chip${pills.length === 0 ? ' on' : ''}`}>
               All bikes
@@ -250,9 +251,9 @@ export default async function UsedBikesPage({ searchParams }: Props) {
             <h2 className="disp">
               Can&apos;t see <em>the one?</em>
             </h2>
-            <p>Set an alert and we will message you the moment a match arrives, before it goes online.</p>
+            <p>Tell our team what you are looking for. We can review your request and contact you about suitable stock.</p>
           </div>
-          <AlertForm doneText="Alert set. We will be in touch." />
+          <AlertForm doneText="Request saved. Our team will review what you are looking for." />
         </div>
       </section>
     </>

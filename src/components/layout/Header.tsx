@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PHASE2 } from '@/lib/features';
 import { Icon } from '@/components/ui/Icon';
-import { mainNav } from '@/lib/navigation';
+import { getNavigation } from '@/server/services/navigation';
 import { site } from '@/lib/site';
 import { telHref, waHref, type Business } from '@/lib/cms';
 import { getBusiness } from '@/server/services/cms';
@@ -11,6 +11,7 @@ import { NavLink } from './NavLink';
 
 export async function Header({ business }: { business?: Business } = {}) {
   const biz = business ?? await getBusiness();
+  const navigation = await getNavigation();
   return (
     <>
       <div className="promo">
@@ -65,12 +66,12 @@ export async function Header({ business }: { business?: Business } = {}) {
                 <BasketCount />
               </Link>
             </div>
-            <MenuButton />
+            <MenuButton links={navigation.mobile.filter(item => item.visible)} />
           </div>
         </div>
         <nav className="nav2" aria-label="Main">
           <div className="wrap">
-            {mainNav.map((item) => (
+            {navigation.main.filter(item => item.visible).map((item) => (
               <NavLink key={item.href} href={item.href}>
                 {item.icon && <Icon name={item.icon} />}
                 {item.label}

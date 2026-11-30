@@ -10,8 +10,8 @@ export const leadTypeLabels: Record<LeadType, string> = {
   finance: 'Finance application',
   part_exchange: 'Part-exchange valuation',
   sell_bike: 'Sell your bike',
-  insurance: 'Insurance quote',
-  stock_alert: 'Stock alert',
+  insurance: 'Insurance enquiry',
+  stock_alert: 'Stock interest',
   newsletter: 'Newsletter',
   workshop: 'Workshop booking',
 };
@@ -23,8 +23,8 @@ const confirmCopy: Record<LeadType, string> = {
   finance: 'Thanks, we have your finance details. We will pass them to our finance partner and come back to you with options.',
   part_exchange: 'Thanks, we have your bike details. We will come back with a valuation, usually within 24 hours.',
   sell_bike: 'Thanks, we have your bike details. We will come back with a cash offer, usually within 24 hours.',
-  insurance: 'Thanks, we have your details. Our insurance partner will be in touch with quotes.',
-  stock_alert: 'Your stock alert is set. We will message you as soon as a matching bike arrives, before it goes online.',
+  insurance: 'Thanks, your enquiry has been saved for the GearUp team. We can help with bike details; insurance quotes and cover need to be arranged directly with your insurer.',
+  stock_alert: 'We have recorded the kind of bike you are looking for. Our team can review your request and contact you about suitable stock.',
   newsletter: 'Thanks for signing up. We will send you new arrivals and offers. You can unsubscribe at any time.',
   workshop: 'Thanks, we have your workshop booking request. We will confirm the date and time with you shortly.',
 };
@@ -96,7 +96,7 @@ export async function createLead(input: LeadInput) {
 
   const label = leadTypeLabels[input.type];
   const who = [customer.firstName, customer.lastName].filter(Boolean).join(' ');
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://gearup-website-ten.vercel.app';
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://gearup-umber.vercel.app';
   const rows: [string, string][] = [
     ['Name', who],
     ...(customer.email ? ([['Email', customer.email]] as [string, string][]) : []),

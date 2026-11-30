@@ -4,8 +4,8 @@ import { usePathname } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
-/** "Tell me when a match arrives" stock alert. Creates a stock_alert lead in the CRM. */
-export function AlertForm({ doneText = 'Alert set. We will be in touch when a match arrives.' }: { doneText?: string }) {
+/** Stock-interest request for staff follow-up. Creates a stock_alert lead in the CRM. */
+export function AlertForm({ doneText = 'Request saved. Our team will review what you are looking for.' }: { doneText?: string }) {
   const pathname = usePathname();
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
@@ -24,9 +24,9 @@ export function AlertForm({ doneText = 'Alert set. We will be in touch when a ma
         type: 'stock_alert',
         email: isEmail ? contact : undefined,
         phone: isEmail ? undefined : contact,
-        fields: { 'Looking for': String(form.get('style') ?? 'Any style') },
+        fields: { 'Looking for': String(form.get('style') ?? 'Any style'), 'Stock follow-up requested': 'Yes' },
         sourcePage: pathname,
-        marketingConsent: true,
+        marketingConsent: false,
         website: String(form.get('website') ?? ''),
       }),
     }).catch(() => null);
@@ -70,7 +70,7 @@ export function AlertForm({ doneText = 'Alert set. We will be in touch when a ma
           {/* hidden from people; bots fill it */}
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
           <button className="btn btn-red" disabled={state === 'sending'}>
-            {state === 'sending' ? 'Sending…' : 'Alert me'}
+            {state === 'sending' ? 'Sending…' : 'Send request'}
           </button>
           {error && (
             <p role="alert" style={{ gridColumn: '1/-1', color: 'var(--red)', fontSize: 14, margin: 0 }}>

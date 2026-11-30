@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
 import {
@@ -428,7 +428,7 @@ function SlideImage({ defaultValue }: { defaultValue?: string | null }) {
     try {
       const small = file.type === 'image/png' ? file : await resizeImage(file, 1600, 0.9);
       const safe = small.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-      const blob = await upload(`cms/hero/${safe}`, small, { access: 'public', handleUploadUrl: '/api/admin/upload' });
+      const blob = await uploadStaffMedia(`cms/hero/${safe}`, small);
       setUrl(blob.url);
       setBusy('');
     } catch (e) {
@@ -444,7 +444,11 @@ function SlideImage({ defaultValue }: { defaultValue?: string | null }) {
         {url ? <img src={url} alt="" /> : <span className="adm-muted">No picture</span>}
         <label className="adm-btn adm-btn-sm adm-btn-line">
           {busy || (url ? 'Change' : 'Upload')}
-          <input ref={input} type="file" accept="image/png,image/webp,image/jpeg" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+          <input ref={input} type="file" accept="image/png,image/webp,image/jpeg" hidden disabled={busy === 'Uploading…'} onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = '';
+              void onFile(file);
+            }} />
         </label>
       </div>
       <small className="adm-muted">Best: a cut-out of the bike on a transparent background (PNG or WebP), about 1600 px wide.</small>

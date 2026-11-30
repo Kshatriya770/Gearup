@@ -26,7 +26,8 @@ export type BikeDetail = {
   overview: string[];
   features: string[];
   spec: [label: string, value: string][];
-  inspection: { date: string; results: [area: string, result: string][] };
+  inspection: { date: string; results?: [area: string, result: string][] } | null;
+  hpiDate?: string | null;
   history: [title: string, note: string][];
 };
 

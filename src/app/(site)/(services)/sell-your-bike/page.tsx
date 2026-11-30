@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
@@ -17,6 +18,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SellYourBikePage({ searchParams }: { searchParams: Promise<ValuationQuery> }) {
+  const content = await getServiceContent("sell-your-bike");
   const prefill = valuationPrefill(await searchParams);
   return (
     <div className="pg-sell-your-bike" style={{ display: 'contents' }}>
@@ -28,7 +30,8 @@ export default async function SellYourBikePage({ searchParams }: { searchParams:
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Sell your bike</span></div>
 <h1 className="disp">Sell your bike <em>to us</em></h1>
-<p className="lede">No time-wasters, no test-ride strangers, no haggling in your driveway. Get a free valuation, we check the bike, and you get paid by bank transfer.</p>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="mini">
 <div><b>Free</b><small>Valuation</small></div>
 <div><b>Bank</b><small>Transfer</small></div>

@@ -1,4 +1,5 @@
 import 'server-only';
+import { serviceDefaults, type ServiceContent, type ServiceSlug } from "@/lib/service-content";
 import { unstable_cache } from 'next/cache';
 import type { Metadata } from 'next';
 import { defaultBusiness, legalPages, type Business, type LegalPage, type LegalSlug, type SeoEntry } from '@/lib/cms';
@@ -84,4 +85,8 @@ export async function getBanners(placement: string) {
       (!b.startsAt || new Date(b.startsAt).getTime() <= now) &&
       (!b.endsAt || new Date(b.endsAt).getTime() >= now),
   );
+}
+
+export async function getServiceContent(slug: ServiceSlug, fresh = false): Promise<ServiceContent> {
+  return (await setting<ServiceContent>('service:' + slug, fresh)) ?? { intro: serviceDefaults[slug], body: '', rates: [] };
 }

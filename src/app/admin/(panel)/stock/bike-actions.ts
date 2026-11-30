@@ -1,6 +1,6 @@
 'use server';
 
-import { del } from '@vercel/blob';
+import { removeStaffMedia } from '@/server/services/staff-media';
 import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -136,16 +136,22 @@ export async function saveBike(_prev: FormResult, form: FormData): Promise<FormR
 
 const photoKinds = z.enum(['main', 'detail', 'receipt']);
 
-/** Called by the uploader after files are in Blob storage. */
+/** Serialize gallery edits for one bike, including simultaneous uploads from two staff members. */
+async function appendPhotos(bikeId: string, kind: 'main' | 'detail' | 'receipt', photos: { url: string; caption: string }[]) {
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM bike WHERE id = ${bikeId} FOR UPDATE`;
+    const last = await tx.bikePhoto.aggregate({ where: { bikeId, kind }, _max: { sortOrder: true } });
+    const start = (last._max.sortOrder ?? -1) + 1;
+    await tx.bikePhoto.createMany({ data: photos.map((p, i) => ({ bikeId, kind, url: p.url, caption: p.caption || null, sortOrder: start + i })) });
+  });
+}
+
+/** Called after a staff upload succeeds. */
 export async function addPhotos(bikeId: string, kind: 'main' | 'detail' | 'receipt', photos: { url: string; caption: string }[]) {
   const user = await requireStaff();
   photoKinds.parse(kind);
   const urls = z.array(z.object({ url: z.url(), caption: z.string().max(200) })).max(40).parse(photos);
-  const last = await db.bikePhoto.aggregate({ where: { bikeId, kind }, _max: { sortOrder: true } });
-  let order = (last._max.sortOrder ?? -1) + 1;
-  await db.bikePhoto.createMany({
-    data: urls.map((p) => ({ bikeId, kind, url: p.url, caption: p.caption || null, sortOrder: order++ })),
-  });
+  await appendPhotos(bikeId, kind, urls);
   await audit(user.id, 'bike.photos_add', bikeId, { kind, count: urls.length });
   updateTag(BIKES_TAG);
 }
@@ -160,12 +166,18 @@ export async function movePhoto(photoId: string, direction: -1 | 1) {
   await requireStaff();
   const photo = await db.bikePhoto.findUnique({ where: { id: photoId } });
   if (!photo) return;
-  const siblings = await db.bikePhoto.findMany({ where: { bikeId: photo.bikeId, kind: photo.kind }, orderBy: { sortOrder: 'asc' } });
-  const i = siblings.findIndex((p) => p.id === photoId);
-  const j = i + direction;
-  if (j < 0 || j >= siblings.length) return;
-  [siblings[i], siblings[j]] = [siblings[j], siblings[i]];
-  await db.$transaction(siblings.map((p, n) => db.bikePhoto.update({ where: { id: p.id }, data: { sortOrder: n } })));
+  if (direction !== -1 && direction !== 1) return;
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM bike WHERE id = ${photo.bikeId} FOR UPDATE`;
+    const siblings = await tx.bikePhoto.findMany({ where: { bikeId: photo.bikeId, kind: photo.kind }, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] });
+    const i = siblings.findIndex((p) => p.id === photoId);
+    const j = i + direction;
+    if (i < 0 || j < 0 || j >= siblings.length) return;
+    [siblings[i], siblings[j]] = [siblings[j], siblings[i]];
+    for (const [index, sibling] of siblings.entries()) {
+      if (sibling.sortOrder !== index) await tx.bikePhoto.update({ where: { id: sibling.id }, data: { sortOrder: index } });
+    }
+  });
   updateTag(BIKES_TAG);
 }
 
@@ -175,7 +187,7 @@ export async function deletePhoto(photoId: string) {
   // Promo banners are shared with the library and other bikes: only delete files nothing else uses.
   const shared =
     (await db.promoAsset.count({ where: { url: photo.url } })) + (await db.bikePhoto.count({ where: { url: photo.url } }));
-  if (!shared && photo.url.includes('.blob.vercel-storage.com')) await del(photo.url).catch(() => undefined);
+  if (!shared) await removeStaffMedia(photo.url, [`bikes/${photo.bikeId}/`, 'promos/']).catch(() => undefined);
   await audit(user.id, 'bike.photo_delete', photo.bikeId, { url: photo.url });
   updateTag(BIKES_TAG);
 }
@@ -187,11 +199,7 @@ export async function addPromosToBike(bikeId: string, promoIds: string[]) {
   // Keep the order staff ticked them in.
   const promos = (await db.promoAsset.findMany({ where: { id: { in: ids } } })).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
   if (!promos.length) return;
-  const last = await db.bikePhoto.aggregate({ where: { bikeId, kind: 'main' }, _max: { sortOrder: true } });
-  let order = (last._max.sortOrder ?? -1) + 1;
-  await db.bikePhoto.createMany({
-    data: promos.map((p) => ({ bikeId, kind: 'main' as const, url: p.url, caption: p.title, sortOrder: order++ })),
-  });
+  await appendPhotos(bikeId, 'main', promos.map((p) => ({ url: p.url, caption: p.title })));
   await audit(user.id, 'bike.promos_add', bikeId, { promoIds: promos.map((p) => p.id) });
   updateTag(BIKES_TAG);
 }
@@ -200,13 +208,13 @@ export async function addPromosToBike(bikeId: string, promoIds: string[]) {
 export async function setBikeVideo(bikeId: string, url: string | null): Promise<FormResult> {
   const user = await requireStaff();
   const clean = url?.trim() || null;
-  if (clean && !z.url().safeParse(clean).success) return { ok: false, error: 'That does not look like a link. Paste the full address, starting https://' };
+  if (clean && !z.httpUrl().safeParse(clean).success) return { ok: false, error: 'That does not look like a link. Paste the full address, starting https://' };
   const before = await db.bike.findUnique({ where: { id: bikeId }, select: { videoUrl: true } });
   await db.bike.update({ where: { id: bikeId }, data: { videoUrl: clean } });
   // Remove the old file from storage, but never a promo/library asset or an external link.
   const old = before?.videoUrl;
-  if (old && old !== clean && old.includes('.blob.vercel-storage.com') && old.includes(`/bikes/${bikeId}/video/`)) {
-    await del(old).catch(() => undefined);
+  if (old && old !== clean && old.includes(`/bikes/${bikeId}/video/`)) {
+    await removeStaffMedia(old, [`bikes/${bikeId}/video/`]).catch(() => undefined);
   }
   await audit(user.id, clean ? 'bike.video_set' : 'bike.video_remove', bikeId, { url: clean });
   updateTag(BIKES_TAG);
@@ -286,7 +294,7 @@ export async function setBikeCutout(bikeId: string, url: string | null) {
   if (clean) z.url().parse(clean);
   const before = await db.bike.findUnique({ where: { id: bikeId }, select: { cutoutUrl: true } });
   await db.bike.update({ where: { id: bikeId }, data: { cutoutUrl: clean } });
-  if (before?.cutoutUrl && before.cutoutUrl !== clean && before.cutoutUrl.includes(`/bikes/${bikeId}/cutout/`)) await del(before.cutoutUrl).catch(() => undefined);
+  if (before?.cutoutUrl && before.cutoutUrl !== clean && before.cutoutUrl.includes(`/bikes/${bikeId}/cutout/`)) await removeStaffMedia(before.cutoutUrl, [`bikes/${bikeId}/cutout/`]).catch(() => undefined);
   await audit(user.id, clean ? 'bike.cutout_set' : 'bike.cutout_remove', bikeId);
   updateTag(BIKES_TAG);
 }

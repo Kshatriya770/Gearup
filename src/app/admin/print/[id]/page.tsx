@@ -8,6 +8,7 @@ import { site } from '@/lib/site';
 import { requireStaff } from '@/server/auth';
 import { db } from '@/server/db';
 import { getBusiness } from '@/server/services/cms';
+import { checkDate, publicHistory, publicListingCopy } from '@/lib/bike-evidence';
 import './print.css';
 
 export const metadata: Metadata = { title: 'Print bike' };
@@ -27,7 +28,7 @@ export default async function PrintBikePage({ params, searchParams }: { params: 
   const [bike, biz] = await Promise.all([
     db.bike.findUnique({
       where: { id },
-      include: { photos: { where: { kind: 'main' }, orderBy: { sortOrder: 'asc' }, take: 4 }, history: { orderBy: { sortOrder: 'asc' }, take: 4 } },
+      include: { photos: { where: { kind: 'main' }, orderBy: { sortOrder: 'asc' }, take: 4 }, history: { orderBy: { sortOrder: 'asc' } } },
     }),
     getBusiness(true),
   ]);
@@ -55,7 +56,10 @@ export default async function PrintBikePage({ params, searchParams }: { params: 
     ['Keys', bike.keys != null ? String(bike.keys) : null],
   ];
   const shown = specs.filter(([, v]) => v);
-  const features = (bike.features.length ? bike.features : bike.highlights).slice(0, 8);
+  const history = publicHistory(bike.history).slice(0, 4);
+  const hpiDate = checkDate(bike.hpiClearAt, bike.hpiReference);
+  const inspectionDate = checkDate(bike.inspectionCompletedAt, bike.inspectionReference);
+  const features = (bike.features.length ? bike.features : bike.highlights).map(publicListingCopy).filter(Boolean).slice(0, 8);
   const warranty = bike.freeWarrantyMonths > 0 ? `${bike.freeWarrantyMonths} months warranty included free` : '30-day warranty included';
 
   return (
@@ -132,7 +136,7 @@ export default async function PrintBikePage({ params, searchParams }: { params: 
           </div>
         </div>
 
-        {(features.length > 0 || bike.history.length > 0) && (
+        {(features.length > 0 || history.length > 0) && (
           <div className="ps-lists">
             {features.length > 0 && (
               <div>
@@ -144,11 +148,11 @@ export default async function PrintBikePage({ params, searchParams }: { params: 
                 </ul>
               </div>
             )}
-            {bike.history.length > 0 && (
+            {history.length > 0 && (
               <div>
                 <h2>Service history</h2>
                 <ul>
-                  {bike.history.map((h) => (
+                  {history.map((h) => (
                     <li key={h.id}>
                       {h.title}
                       {h.note ? `: ${h.note}` : ''}
@@ -162,8 +166,8 @@ export default async function PrintBikePage({ params, searchParams }: { params: 
 
         <ul className="ps-usps">
           <li>No admin fees</li>
-          {bike.hpiClearAt && bike.hpiReference && <li>HPI clear · {date(bike.hpiClearAt)}</li>}
-          {bike.inspectionCompletedAt && bike.inspectionReference && <li>120-point inspection · {date(bike.inspectionCompletedAt)}</li>}
+          {hpiDate && <li>HPI clear · {hpiDate}</li>}
+          {inspectionDate && <li>120-point inspection · {inspectionDate}</li>}
           <li>Nationwide delivery</li>
           <li>Part-exchange welcome</li>
         </ul>

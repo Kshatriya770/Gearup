@@ -1,6 +1,6 @@
 'use server';
 
-import { del } from '@vercel/blob';
+import { removeStaffMedia } from '@/server/services/staff-media';
 import { updateTag } from 'next/cache';
 import { z } from 'zod';
 import type { Prisma } from '@/generated/prisma/client';
@@ -212,7 +212,7 @@ export async function saveHeroSlide(_prev: CmsResult, form: FormData): Promise<C
   if (id) {
     const before = await db.banner.findUnique({ where: { id } });
     await db.banner.update({ where: { id }, data });
-    if (before?.imageUrl && before.imageUrl !== data.imageUrl && before.imageUrl.includes('/cms/')) await del(before.imageUrl).catch(() => undefined);
+    if (before?.imageUrl && before.imageUrl !== data.imageUrl && before.imageUrl.includes('/cms/')) await removeStaffMedia(before.imageUrl, ['cms/hero/']).catch(() => undefined);
   } else {
     const last = await db.banner.aggregate({ where: { placement: 'home_hero' }, _max: { sortOrder: true } });
     await db.banner.create({ data: { ...data, placement: 'home_hero', sortOrder: (last._max.sortOrder ?? -1) + 1 } });
@@ -229,7 +229,7 @@ export async function setBannerActive(id: string, active: boolean) {
 export async function deleteBanner(id: string) {
   const user = await requireStaff(['manager', 'admin']);
   const b = await db.banner.delete({ where: { id } });
-  if (b.imageUrl?.includes('/cms/')) await del(b.imageUrl).catch(() => undefined);
+  if (b.imageUrl?.includes('/cms/')) await removeStaffMedia(b.imageUrl, ['cms/hero/']).catch(() => undefined);
   await done(user.id, 'cms.hero_delete', id);
 }
 

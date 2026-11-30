@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const warranty = bike.badge?.kind === 'warranty' ? `, ${bike.badge.months} months warranty included free` : '';
   return {
     title: bike.seoTitle ?? `${bikeName(bike)} · ${gbp(bike.price)}`,
-    description: bike.seoDescription ?? `${bikeName(bike)}, ${bike.mileage.toLocaleString('en-GB')} miles, HPI clear and 120-point inspected${warranty}. Reserve online for £99.`,
+    description: bike.seoDescription ?? `${bikeName(bike)}, ${bike.mileage.toLocaleString('en-GB')} miles${warranty}. Reserve online for £99.`,
   };
 }
 
@@ -36,7 +36,6 @@ const usps: [IconName, string][] = [
   ['truck', 'Nationwide UK Delivery'],
   ['bolt', 'Quick Finance Decision'],
   ['shieldcheck', 'Good Or Poor Credit Considered'],
-  ['wrench', 'Full PDI & 120-Point Inspection'],
 ];
 
 const TERM = 48;
@@ -148,22 +147,9 @@ export default async function BikePage({ params }: Props) {
           id: 't-insp',
           label: 'Inspection report',
           content: (
-            <>
-              <p className="muted" style={{ marginBottom: 16 }}>
-                Completed {d.inspection.date} by our workshop. 120 of 120 checks passed.
-              </p>
-              <div className="insp">
-                {d.inspection.results.map(([area, result]) => (
-                  <div key={area}>
-                    <Icon name="check" />
-                    <span>
-                      {area}
-                      <small>{result}</small>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
+            <p className="muted">
+              {d.inspection ? `Inspection completed on ${d.inspection.date}. Ask us for the report.` : 'Ask us about the inspection status of this bike.'}
+            </p>
           ),
         },
         {
@@ -171,6 +157,8 @@ export default async function BikePage({ params }: Props) {
           label: 'History',
           content: (
             <>
+              {d.hpiDate && <p>HPI clear · {d.hpiDate}</p>}
+              {!d.hpiDate && !d.history.length && !d.receipts.length && <p>Contact us for the history of this bike.</p>}
               <ul className="hist">
                 {d.history.map(([title, note]) => (
                   <li key={title}>
@@ -200,7 +188,7 @@ export default async function BikePage({ params }: Props) {
           className: 'prose',
           content: (
             <p>
-              HPI checked, 120-point inspected, fresh MOT and full valet before sale. Ask us for the walkaround video or a live video call.
+              Ask us for the walkaround video or a live video call.
             </p>
           ),
         },

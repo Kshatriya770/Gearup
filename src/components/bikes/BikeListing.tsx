@@ -88,7 +88,7 @@ export function BikeListing({ bikes, filters, promo, applied = [], filterKey }: 
         {bikes.length === 0 && (
           <div className="listing-empty">
             <h3>No bikes match those filters</h3>
-            <p>Try removing a filter, or set up a stock alert below and we will message you when a match arrives.</p>
+            <p>Try removing a filter, or tell our team what you are looking for using the form below.</p>
           </div>
         )}
         <div className={`lgrid${view === 'list' ? ' is-list' : ''}`} id="bikeGrid">

@@ -1,6 +1,6 @@
 export const site = {
   name: 'GearUp Motorcycles',
-  description: 'Quality used motorbikes, inspected, warranted and delivered nationwide across the UK.',
+  description: 'Used motorcycles, workshop services and nationwide delivery from GearUp Motorcycles.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
   phone: { display: '0744 072 1478', href: 'tel:+447440721478' },
   whatsapp: 'https://wa.me/447440721478',

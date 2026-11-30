@@ -7,7 +7,7 @@
 import { config } from 'dotenv';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { put } from '@vercel/blob';
+import { storeStaffImage } from './store-staff-image';
 import sharp from 'sharp';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
@@ -50,7 +50,7 @@ async function main() {
     console.log(commit ? 'add' : 'would add', title, `${meta.width}x${meta.height}`, `${Math.round(buf.length / 1024)} KB`);
     if (!commit) continue;
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const blob = await put(`promos/${slug}.webp`, buf, { access: 'public', contentType: 'image/webp', addRandomSuffix: true });
+    const blob = await storeStaffImage(`promos/${slug}.webp`, buf, 'image/webp');
     await db.promoAsset.create({ data: { title, url: blob.url, width: meta.width, height: meta.height, sortOrder: order++ } });
   }
   const bikes = await db.bike.findMany({ select: { slug: true, status: true, registration: true } });

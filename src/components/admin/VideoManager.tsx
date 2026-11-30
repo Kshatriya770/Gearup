@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { setBikeVideo } from '@/app/admin/(panel)/stock/bike-actions';
@@ -24,15 +24,10 @@ export function VideoManager({ bikeId, videoUrl }: { bikeId: string; videoUrl: s
     setError('');
     if (!(VIDEO_LIMITS.types as readonly string[]).includes(file.type)) return setError(`That file type isn't supported. Use ${VIDEO_LIMITS.label}.`);
     if (file.size > VIDEO_LIMITS.maxBytes)
-      return setError(`That video is ${Math.round(file.size / 1048576)} MB. The limit is 500 MB: record in 1080p, or upload it to YouTube and paste the link.`);
+      return setError(`That video is ${Math.round(file.size / 1048576)} MB. The limit is 50 MB: record in 1080p, or upload it to YouTube and paste the link.`);
     try {
       const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-      const blob = await upload(`bikes/${bikeId}/video/${safe}`, file, {
-        access: 'public',
-        handleUploadUrl: '/api/admin/upload',
-        multipart: file.size > 50 * 1048576,
-        onUploadProgress: ({ percentage }) => setProgress(`Uploading ${Math.round(percentage)}%…`),
-      });
+      const blob = await uploadStaffMedia(`bikes/${bikeId}/video/${safe}`, file, (percentage) => setProgress(`Uploading ${percentage}%…`));
       setProgress('Saving…');
       const res = await setBikeVideo(bikeId, blob.url);
       if (res && !res.ok) setError(res.error);
@@ -63,7 +58,7 @@ export function VideoManager({ bikeId, videoUrl }: { bikeId: string; videoUrl: s
       <div className="adm-sec-head">
         <div>
           <h2>Walkaround video</h2>
-          <p className="adm-muted">Shows as the “Video” tile at the end of the photo strip. 1080p, 1–3 minutes, landscape.</p>
+          <p className="adm-muted">Shows as the “Video” tile at the end of the photo strip. Upload up to 50 MB. For larger videos, paste a YouTube or Vimeo link.</p>
         </div>
         <label className={`adm-btn adm-btn-sm ${busy ? 'is-disabled' : ''}`}>
           {progress || (videoUrl ? 'Replace video' : '+ Upload video')}

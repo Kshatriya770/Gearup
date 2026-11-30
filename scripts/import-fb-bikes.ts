@@ -8,7 +8,7 @@
 import { config } from 'dotenv';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { put } from '@vercel/blob';
+import { storeStaffImage } from './store-staff-image';
 import sharp from 'sharp';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type BikeStyle } from '../src/generated/prisma/client';
@@ -23,13 +23,10 @@ type Row = {
   features: string[]; description: string; nPhotos: number;
 };
 
-const areas = ['Engine & drivetrain', 'Brakes & ABS', 'Suspension & steering', 'Wheels & tyres', 'Electrics & lights', 'Frame, bodywork & road test'];
-
 async function main() {
   const [manifestPath, dir, ...flags] = process.argv.slice(2);
   const commit = flags.includes('--commit');
   const rows = JSON.parse(readFileSync(manifestPath, 'utf8')) as Row[];
-  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   for (const r of rows) {
     const exists = await db.bike.findUnique({ where: { slug: r.slug }, select: { id: true } });
@@ -51,14 +48,6 @@ async function main() {
         price: r.price * 100, freeWarrantyMonths: r.warranty, showWarrantyBadge: r.warranty > 0,
         headline: r.headline, description: r.description, features: r.features,
         specRows: [['Make', r.make], ['Model', `${r.model}${r.variant ? ` ${r.variant}` : ''}`], ['Year', r.plate], ['Engine', `${r.cc}cc`], ['Gearbox', r.gear], ['Colour', r.colour], ['Mileage', `${r.miles.toLocaleString('en-GB')} miles`], ['Licence', 'CBT / learner legal'], ['Keys', '2']],
-        inspectionReport: { date: today, results: areas.map((a) => [a, 'Passed']) },
-        history: {
-          create: [
-            { title: 'HPI clear', note: 'Not stolen, scrapped or written off. Report present.', sortOrder: 0 },
-            { title: r.slug === '2026-keeway-rks-125' ? '3 years MOT' : 'Fresh 12 months MOT', note: 'With certificate', sortOrder: 1 },
-            { title: 'Fully serviced', note: 'By GearUp before sale', sortOrder: 2 },
-          ],
-        },
       },
     });
 
@@ -68,7 +57,7 @@ async function main() {
       for (const n of list) {
         const file = join(dir, `gearup-fb-${r.slug}-${String(n).padStart(2, '0')}.jpg`);
         const buf = await sharp(readFileSync(file)).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer();
-        const blob = await put(`bikes/${bike.id}/${kind}/${r.slug}-${n}.webp`, buf, { access: 'public', contentType: 'image/webp', addRandomSuffix: true });
+        const blob = await storeStaffImage(`bikes/${bike.id}/${kind}/${r.slug}-${n}.webp`, buf, 'image/webp');
         await db.bikePhoto.create({
           data: { bikeId: bike.id, kind, url: blob.url, caption: kind === 'detail' ? 'Close-up of marks and wear' : null, sortOrder: order++ },
         });

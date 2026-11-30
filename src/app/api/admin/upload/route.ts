@@ -1,45 +1,35 @@
-import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import { NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import { getUser, STAFF_ROLES } from '@/server/auth';
 import { db } from '@/server/db';
-import { adminUploadPolicy } from '@/lib/admin-upload-policy';
+import { validUpload } from '@/lib/admin-upload-policy';
 
-/** Staff browsers upload directly to Blob; file data does not pass through Vercel Functions. */
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as HandleUploadBody;
-    if (!body || !['blob.generate-client-token', 'blob.upload-completed'].includes(body.type)) {
-      return NextResponse.json({ error: 'Invalid upload request.' }, { status: 400 });
-    }
-
-    if (body.type === 'blob.generate-client-token') {
-      const user = await getUser();
-      if (!user) return NextResponse.json({ error: 'Sign in to upload files.' }, { status: 401 });
-      if (!STAFF_ROLES.includes(user.role)) return NextResponse.json({ error: 'Staff access is required.' }, { status: 403 });
-      const policy = typeof body.payload?.pathname === 'string' ? adminUploadPolicy(body.payload.pathname) : null;
-      if (!policy) return NextResponse.json({ error: 'Choose a supported photo or video for this upload.' }, { status: 400 });
-      if (policy.bikeId && !await db.bike.findUnique({ where: { id: policy.bikeId }, select: { id: true } })) {
-        return NextResponse.json({ error: 'Save the bike before adding its photos or video.' }, { status: 404 });
-      }
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        return NextResponse.json({ error: 'Media storage is not connected yet. Add BLOB_READ_WRITE_TOKEN to enable DMS uploads.' }, { status: 503 });
-      }
-    }
-
-    const result = await handleUpload({
-      body,
-      request,
-      onBeforeGenerateToken: async (pathname) => {
-        const user = await getUser();
-        if (!user || !STAFF_ROLES.includes(user.role)) throw new Error('Not allowed');
-        const policy = adminUploadPolicy(pathname);
-        if (!policy) throw new Error('Unsupported upload');
-        const { allowedContentTypes, maximumSizeInBytes, addRandomSuffix } = policy;
-        return { allowedContentTypes, maximumSizeInBytes, addRandomSuffix };
-      },
-    });
-    return NextResponse.json(result);
-  } catch {
-    return NextResponse.json({ error: 'The upload request could not be processed. Refresh the page and try again.' }, { status: 400 });
+  const user = await getUser();
+  const error = (message: string, status: number) => Response.json({ error: message }, { status });
+  if (!user) return error('Sign in to upload files.', 401);
+  if (!STAFF_ROLES.includes(user.role)) return error('Staff access is required.', 403);
+  if (request.headers.get('origin') !== new URL(request.url).origin) return error('Refresh the admin page and try again.', 403);
+  const body = await request.json().catch(() => null);
+  const policy = typeof body?.path === 'string' ? validUpload(body.path, body.type, body.size) : null;
+  if (!policy) return error('Check the file format and size. Images must be at most 8 MB and videos at most 50 MB.', 400);
+  if (policy.bikeId && !await db.bike.findUnique({ where: { id: policy.bikeId }, select: { id: true } })) {
+    return error('Save the bike before adding media.', 404);
   }
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key || policy.bucket === process.env.LEAD_PHOTO_BUCKET) return error('Staff media storage is unavailable.', 503);
+  const path = body.path.replace(/[^/]+$/, `${randomUUID()}.${body.path.split('.').pop().toLowerCase()}`);
+  const storage = `${url}/storage/v1`;
+  try {
+    const response = await fetch(`${storage}/object/upload/sign/${policy.bucket}/${path}`, {
+      method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}',
+    });
+    if (response.ok) {
+      const ticket = await response.json();
+      if (typeof ticket.url === 'string' && ticket.url.startsWith('/object/upload/sign/')) {
+        return Response.json({ signedUrl: storage + ticket.url, url: `${storage}/object/public/${policy.bucket}/${path}` }, { headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
+  } catch {}
+  return error('Staff media storage could not start the upload. Check the media buckets and try again.', 503);
 }

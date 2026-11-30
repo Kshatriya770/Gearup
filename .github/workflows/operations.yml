@@ -1,0 +1,35 @@
+name: GearUp availability and database backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+    - cron: '7 1 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: gearup-operations
+  cancel-in-progress: false
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check application and database
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 30 https://gearup-umber.vercel.app/api/health
+          curl --fail --silent --show-error --retry 2 --max-time 30 --output /dev/null https://gearup-umber.vercel.app/used-bikes
+  backup:
+    # Daily at 01:07 UTC; manual dispatch also tests a backup immediately.
+    if: vars.GEARUP_BACKUPS_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '7 1 * * *')
+    runs-on: ubuntu-latest
+    container: postgres:17-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Save and verify a private database backup
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.GEARUP_BACKUP_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.GEARUP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.GEARUP_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/backup-database.mjs --upload

@@ -130,9 +130,10 @@ async function seedShop() {
       rating: p.rating,
       reviewCount: p.reviewCount,
       popularity: p.popularity,
-      active: true,
+      // Samples stay in the DMS until staff confirm the actual range.
+      active: false,
     };
-    const product = await db.product.upsert({ where: { slug: p.slug }, create: { slug: p.slug, ...data }, update: data });
+    const product = await db.product.upsert({ where: { slug: p.slug }, create: { slug: p.slug, ...data }, update: {} });
     if ((await db.productVariant.count({ where: { productId: product.id } })) === 0) {
       const sizes = p.sizes ?? ['Standard'];
       await db.productVariant.createMany({
@@ -150,7 +151,7 @@ async function seedShop() {
   // "10% off kit with any bike" from the accessories page
   await db.discountCode.upsert({
     where: { code: 'BIKE10' },
-    create: { code: 'BIKE10', percentOff: 10, appliesTo: 'accessories', active: true },
+    create: { code: 'BIKE10', percentOff: 10, appliesTo: 'accessories', active: false },
     update: {},
   });
   console.log(`✓ ${sampleProducts.length} products, BIKE10 code`);
@@ -186,8 +187,13 @@ async function seedAdmin() {
 async function main() {
   await seedSettings();
   await seedPrepStages();
-  await seedBikes();
-  await seedShop();
+  const seedSamples = process.argv.includes('--samples');
+  if (seedSamples) {
+    const host = new URL(process.env.DATABASE_URL!).hostname;
+    if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) throw new Error('Sample seeding is allowed only on a local development database.');
+    await seedBikes();
+    await seedShop();
+  }
   await seedAdmin();
 }
 

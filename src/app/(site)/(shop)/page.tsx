@@ -19,7 +19,7 @@ export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/', {
   title: { absolute: 'GearUp Motorcycles · Quality Used Motorbikes, Delivered UK-Wide' },
   description:
-    'Quality used motorbikes, inspected and warranted. Reserve online for £99, finance and part-exchange welcome, with nationwide delivery.',
+    'Used motorbikes for sale in West Yorkshire. Reserve online for £99, finance and part-exchange welcome, with nationwide delivery.',
 });
 }
 
@@ -69,24 +69,12 @@ const why = [
 
 /** [feature, private seller, online classifieds]; true = tick, false = cross, string = text */
 const compare: [string, string | boolean, string | boolean][] = [
-  ['HPI check: not stolen, scrapped or written off', 'You pay for it', 'Sometimes'],
-  ['120-point mechanical inspection', false, false],
-  ['Fresh MOT and full valet', false, false],
   ['30-day warranty as standard', false, false],
   ['Finance, including poor credit', false, false],
   ['Part-exchange your old bike', false, false],
   ['Reserve online and delivery to your door', false, false],
   ['14-day money back', false, false],
 ];
-
-const inspectionAreas = [
-  ['Engine & drivetrain', 24],
-  ['Brakes & ABS', 16],
-  ['Suspension & steering', 18],
-  ['Wheels & tyres', 14],
-  ['Electrics & lights', 20],
-  ['Frame, bodywork & road test', 28],
-] as const;
 
 const warrantyTiers = [
   { n: 30, unit: 'Days', note: 'Every bike', on: true },
@@ -158,7 +146,7 @@ export default async function HomePage() {
               Quality used bikes.<span>At your door.</span>
             </h1>
             <p className="lede">
-              Every bike HPI checked, 120-point inspected and sold with warranty. Reserve online, pay on finance or part-ex, then collect or
+              Explore our current stock and view the available records for each bike. Reserve online, pay on finance or part-ex, then collect or
               have it delivered.
             </p>
             <div className="ctas">
@@ -179,7 +167,7 @@ export default async function HomePage() {
               <span className="sep"></span>
               <span className="ck">
                 <Icon name="check" />
-                HPI Clear
+                Part Exchange Welcome
               </span>
               <span className="ck">
                 <Icon name="check" />
@@ -211,9 +199,9 @@ export default async function HomePage() {
             </span>
           </div>
           <div className="stat">
-            <b>120</b>
+            <b>£99</b>
             <span>
-              Point inspection<small>On every bike we sell</small>
+              Reservation<small>Reserve your bike online</small>
             </span>
           </div>
           <div className="stat">
@@ -239,7 +227,7 @@ export default async function HomePage() {
               <h2 className="disp">
                 Fresh on the <em>forecourt</em>
               </h2>
-              <p>Hand-picked, prepped in our workshop and ready to ride. Reserve online and it is yours.</p>
+              <p>Browse the latest arrivals and reserve your bike online.</p>
             </div>
             <Link href="/used-bikes" className="btn btn-ink">
               See all {bikes.length} bikes <Icon name="right" />
@@ -440,34 +428,19 @@ export default async function HomePage() {
       <section className="insp-band">
         <div className="ib-img">
           <img src="/assets/images/lifestyle/mechanic-engine.webp" alt="Close-up of engine valve train" />
-          <div className="big">
-            <b>120</b>
-            <small>Point inspection</small>
-          </div>
         </div>
         <div className="ib-body">
           <span className="sh">
             <span className="tag">Inside the workshop</span>
           </span>
           <h2 className="disp" style={{ fontSize: 64, marginTop: 12 }}>
-            Checked by <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>riders,</em>
-            <br />
-            not robots.
+            Bike preparation
           </h2>
           <p className="muted" style={{ fontSize: 17, marginTop: 14, maxWidth: 520 }}>
-            Before a bike goes on sale our technicians work through 120 checks across every system. If something is not right, we fix it or
-            the bike does not go on sale.
+            Ask our team about the inspection, service history and available paperwork for the bike you are considering.
           </p>
-          <div className="cats">
-            {inspectionAreas.map(([area, n]) => (
-              <div key={area}>
-                {area}
-                <span>{n}</span>
-              </div>
-            ))}
-          </div>
-          <Link href="/warranty#inspection" className="lnk" style={{ marginTop: 26 }}>
-            See the full checklist <Icon name="right" />
+          <Link href="/contact" className="lnk" style={{ marginTop: 26 }}>
+            Contact the workshop <Icon name="right" />
           </Link>
         </div>
       </section>

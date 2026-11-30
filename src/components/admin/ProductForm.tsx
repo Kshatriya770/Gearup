@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
 import { createDiscountCode, saveProduct, toggleDiscountCode, type ShopResult } from '@/app/admin/(panel)/accessories/actions';
 import { resizeImage } from '@/lib/resize-image';
@@ -44,10 +44,10 @@ export function ProductForm({ values, categories }: { values: ProductValues; cat
     setUploadError('');
     try {
       const small = await resizeImage(file, 1400);
-      const blob = await upload(`products/${small.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`, small, { access: 'public', handleUploadUrl: '/api/admin/upload' });
+      const blob = await uploadStaffMedia(`products/${small.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`, small);
       setImage(blob.url);
-    } catch {
-      setUploadError('We could not upload this photo. Check that media storage is connected, then choose the photo again.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload this photo. Choose the file again.');
     } finally {
       setUploading(false);
     }
@@ -66,7 +66,11 @@ export function ProductForm({ values, categories }: { values: ProductValues; cat
           <label className="adm-prodimg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {image ? <img src={image} alt="" /> : <span>Add photo</span>}
-            <input type="file" accept="image/*" hidden onChange={(e) => onImage(e.target.files?.[0])} />
+            <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = '';
+              void onImage(file);
+            }} />
             <small>{uploading ? 'Uploading…' : 'Click to change'}</small>
           </label>
           <div className="adm-grid" style={{ flex: 1 }}>

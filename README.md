@@ -114,11 +114,14 @@ search bar is removed per client feedback. Photo selectors retain name/registrat
 Valuation links carry `registration` and `mileage` into the chosen form; both
 part-exchange and Sell Your Bike support private customer photo attachments.
 
-Public stock photos, receipt images, cut-outs, promo banners, CMS images and
-walkaround videos need a connected **Vercel Blob** store and its server-only
-`BLOB_READ_WRITE_TOKEN`. This is separate from the private enquiry photo bucket.
-Configure it locally and in Vercel's relevant environments. The DMS checks staff
-access, destination, file type and size before issuing a direct-upload token.
+Staff upload stock photos, public receipt images, cut-outs, product photos, promo
+banners, hero images and videos directly to Supabase Storage. The DMS checks staff
+access, destination, file type and size before issuing a signed URL. Run
+`node --import tsx scripts/setup-staff-media.ts` to check the public buckets.
+Add `--apply` to create missing buckets. The server reads `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY`. Images can be up to 8 MiB and videos up to 50 MiB.
+Staff can paste a YouTube or Vimeo link for larger videos. Customer enquiry
+photos use the separate private bucket named by `LEAD_PHOTO_BUCKET`.
 
 Reservation deposits need `STRIPE_SECRET_KEY` and a verified webhook at
 `/api/webhooks/stripe` with `STRIPE_WEBHOOK_SECRET`. Outbound email needs

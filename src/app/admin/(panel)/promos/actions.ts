@@ -1,6 +1,6 @@
 'use server';
 
-import { del } from '@vercel/blob';
+import { removeStaffMedia } from '@/server/services/staff-media';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireStaff } from '@/server/auth';
@@ -50,7 +50,7 @@ export async function deletePromo(id: string) {
   const user = await requireStaff();
   const promo = await db.promoAsset.delete({ where: { id } });
   const inUse = await db.bikePhoto.count({ where: { url: promo.url } });
-  if (!inUse && promo.url.includes('.blob.vercel-storage.com')) await del(promo.url).catch(() => undefined);
+  if (!inUse) await removeStaffMedia(promo.url, ['promos/']).catch(() => undefined);
   await db.auditLog.create({ data: { userId: user.id, action: 'promo.delete', entity: 'promo_asset', entityId: id, changes: { inUse } } });
   revalidatePath(LIB);
 }

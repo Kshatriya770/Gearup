@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
 import { getPublicBikes } from '@/server/services/bikes';
@@ -18,6 +19,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ bike?: string | string[] }> }) {
+  const content = await getServiceContent("finance");
   const [bikes, query] = await Promise.all([getPublicBikes(), searchParams]);
   const available = bikes.filter((bike) => bike.status === 'available');
   const cheapest = bikes.length ? Math.min(...bikes.map((b) => b.price)) : 0;
@@ -31,7 +33,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Finance</span></div>
 <h1 className="disp">Motorbike <em>finance</em></h1>
-<p className="lede">Spread the cost of any bike in stock over 2 to 5 years. Work out your monthly payment, check your eligibility, then reserve your bike for £99.</p>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ctas">
 <a href="#apply" className="btn btn-red">Check my eligibility <Icon name="right" /></a>
 <a href="#calc" className="btn btn-ghost">Work out my payments</a>

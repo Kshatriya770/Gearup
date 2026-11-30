@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { adminUploadPolicy } from './admin-upload-policy';
+import { adminUploadPolicy, validUpload } from './admin-upload-policy';
 import { safeAccountPath } from './auth-redirect';
 import { applyFilters, countBy, matchesBikeSearch, parseFilters, setHref, toggleHref } from './bike-filters';
 import { valuationHref, valuationPrefill } from './valuation-prefill';
@@ -53,11 +53,24 @@ test('sign-in return paths cannot leave the site or loop back to sign-in', () =>
 test('DMS upload tokens are limited to intended destinations, matching types and sizes', () => {
   assert.deepEqual(adminUploadPolicy('bikes/bike-123/main/photo.webp')?.allowedContentTypes, ['image/webp']);
   assert.equal(adminUploadPolicy('bikes/bike-123/receipt/invoice.jpg')?.maximumSizeInBytes, 8 * 1024 * 1024);
-  assert.equal(adminUploadPolicy('bikes/bike-123/video/walkaround.mp4')?.maximumSizeInBytes, 500 * 1024 * 1024);
+  assert.equal(adminUploadPolicy('bikes/bike-123/video/walkaround.mp4')?.maximumSizeInBytes, 50 * 1024 * 1024);
   assert.ok(adminUploadPolicy('cms/hero/banner.png'));
   assert.ok(adminUploadPolicy('promos/finance.webp'));
   assert.ok(adminUploadPolicy('products/helmet.webp'));
   for (const path of ['bikes/../main/photo.webp', 'bikes/unknown/private/file.webp', 'bikes/bike-123/main/script.svg', 'bikes/bike-123/main/video.mp4', 'bikes/bike-123/video/photo.png', 'cms/../../secret.png', 'enquiries/private.webp', 'https://outside.test/photo.png', 'promos/banner.webp?rewrite=1']) {
     assert.equal(adminUploadPolicy(path), null, path);
   }
+});
+
+
+test('staff uploads require a positive size within the bucket limit and a matching media type', () => {
+  const path = 'bikes/stock_01/video/walkaround.mp4';
+  const limit = 50 * 1024 * 1024;
+  for (const size of [0, -1, 1.2, NaN, limit + 1, '1024']) assert.equal(validUpload(path, 'video/mp4', size), null);
+  assert.equal(validUpload(path, 'image/jpeg', 12), null);
+  assert.equal(validUpload(path, 'video/mp4', limit)?.bucket, 'gearup-media-videos');
+  assert.equal(validUpload('cms/hero/banner.webp', 'image/webp', 40)?.bucket, 'gearup-media-images');
+  assert.equal(validUpload('bikes/one/cutout/bike.jpg', 'image/jpeg', 12), null);
+  assert.equal(validUpload('promos/image.constructor', 'image/jpeg', 12), null);
+  assert.equal(validUpload('enquiries/private.webp', 'image/webp', 12), null);
 });

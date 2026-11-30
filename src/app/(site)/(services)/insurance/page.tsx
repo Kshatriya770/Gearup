@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
 import { FaqList } from '@/components/cms/FaqList';
@@ -9,12 +10,13 @@ import { Icon } from '@/components/ui/Icon';
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/insurance', {
-  title: 'Motorbike Insurance Quotes',
-  description: "Compare motorbike insurance quotes through GearUp's insurance partner and get covered before you collect your bike.",
+  title: 'Motorbike Insurance Enquiries',
+  description: "Contact GearUp for bike information to help with your insurance arrangements. Arrange cover directly with your insurer.",
 });
 }
 
 export default async function InsurancePage({ searchParams }: { searchParams: Promise<{ bike?: string | string[] }> }) {
+  const content = await getServiceContent("insurance");
   const [bikes, query] = await Promise.all([getPublicBikes(), searchParams]);
   return (
     <div className="pg-insurance" style={{ display: 'contents' }}>
@@ -24,9 +26,10 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 <div className="wrap">
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Insurance</span></div>
-<h1 className="disp">Bike insurance <em>sorted</em></h1>
-<p className="lede">Ask our team about insurance for your bike. Online quote comparison is not available yet. Please arrange cover before collecting your bike.</p>
-<div className="ctas"><a href="#quote" className="btn btn-red">Get a quote <Icon name="right" /></a><Link href="/contact" className="btn btn-ghost">Ask our team</Link></div>
+<h1 className="disp">Bike insurance <em>enquiries</em></h1>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
+<div className="ctas"><a href="#quote" className="btn btn-red">Make an enquiry <Icon name="right" /></a><Link href="/contact" className="btn btn-ghost">Ask our team</Link></div>
 </div>
 <div className="pbox"><b>2 min</b><small>to send an enquiry. We will follow up during opening hours.</small></div>
 </div>
@@ -35,14 +38,14 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 <div className="wrap">
 <div className="split">
 <div>
-<div className="sh"><div><span className="tag">Get a quote</span><h2 className="disp">Tell us about <em>you &amp; the bike</em></h2><p>We pass your details to our insurance partner, when the service is available. This form requests a follow-up; it does not generate an instant quote.</p></div></div>
+<div className="sh"><div><span className="tag">Make an enquiry</span><h2 className="disp">Tell us about <em>you &amp; the bike</em></h2><p>Our team can help with the details of your GearUp bike. This form sends an enquiry to GearUp; it does not compare quotes, arrange cover or send your information to an insurer.</p></div></div>
 <LeadForm
   type="insurance"
   className="formcard"
   success={
     <div className="success">
       <Icon name="check" />
-      Thanks. Your insurance enquiry has been saved. Our team will contact you about the available options.
+      Thanks. Your insurance enquiry has been saved. Our team will follow up with you. Arrange any cover directly with your insurer.
     </div>
   }
 >
@@ -52,16 +55,16 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 <div className="frow"><div className="fl"><label htmlFor="idob">Date of birth</label><input id="idob" required placeholder="DD / MM / YYYY" /></div><div className="fl sel"><label htmlFor="ilic">Licence</label><select id="ilic"><option>CBT</option><option>A1</option><option>A2</option><option>Full A</option></select><Icon name="down" /></div></div>
 <div className="frow"><div className="fl"><label htmlFor="ipc">Postcode where the bike is kept</label><input id="ipc" required placeholder="e.g. M1 1AA" style={{ textTransform: 'uppercase' }} /></div><div className="fl sel"><label htmlFor="icov">Cover</label><select id="icov"><option>Fully comprehensive</option><option>Third party, fire &amp; theft</option><option>Third party only</option></select><Icon name="down" /></div></div>
 <div className="frow"><div className="fl"><label htmlFor="iem">Email</label><input id="iem" required type="email" placeholder="you@example.com" /></div><div className="fl"><label htmlFor="imb">Mobile</label><input id="imb" required placeholder="07..." /></div></div>
-<label className="chk"><input type="checkbox" name="insuranceSharing" required />I agree to my details being shared with GearUp&apos;s insurance partner to provide quotes.</label>
+<label className="chk"><input type="checkbox" name="insuranceContactConsent" required />I agree to GearUp contacting me about this enquiry. See our <Link href="/legal/privacy">privacy notice</Link>.</label>
 <button className="btn btn-red" type="submit">Request insurance help <Icon name="right" /></button>
 </div>
 </LeadForm>
 </div>
 <aside className="stick">
 <div className="summary">
-<h3 className="disp" style={{ fontSize: '30px' }}>Why get insured through us</h3>
-<ul className="clist mt1" style={{ color: '#e2e2e6' }}><li><Icon name="check" />Quotes from leading UK motorbike insurers</li><li><Icon name="check" />Covered before you collect, so you can ride away</li><li><Icon name="check" />Learner, A2 and full-licence riders</li><li><Icon name="check" />Free to compare, no obligation</li></ul>
-<p className="note">Insurance is arranged by our insurance partner, not GearUp Motorcycles. GearUp may receive a commission. Partner details to be confirmed.</p>
+<h3 className="disp" style={{ fontSize: '30px' }}>Before you collect</h3>
+<ul className="clist mt1" style={{ color: '#e2e2e6' }}><li><Icon name="check" />Ask us for your bike’s registration and details</li><li><Icon name="check" />Confirm cover with your chosen insurer</li><li><Icon name="check" />Discuss the collection date with our team</li><li><Icon name="check" />Send a question without requesting a policy</li></ul>
+<p className="note">Online insurance comparison is not connected. Submitting this enquiry does not provide insurance cover.</p>
 </div>
 </aside>
 </div>

@@ -5,12 +5,12 @@
  *   npm run import:bikes -- path/to/stock.csv --commit   (writes to the database)
  *
  * Columns: see scripts/bike-import-template.csv. Rows with a registration that already exists are updated.
- * Photo columns take URLs separated by "|"; each photo is copied into our Blob storage.
+ * Photo columns take URLs separated by "|"; each photo is copied into staff media storage.
  * Imported bikes are "draft" unless the status column says otherwise, so staff can check them first.
  */
 import { config } from 'dotenv';
 import { readFileSync } from 'node:fs';
-import { put } from '@vercel/blob';
+import { storeStaffImage } from './store-staff-image';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type BikeStatus, type BikeStyle, type Licence, type PhotoKind } from '../src/generated/prisma/client';
 
@@ -63,17 +63,13 @@ const pence = (v: string) => (v ? Math.round(Number(v.replace(/[^0-9.]/g, '')) *
 const split = (v: string) => (v ? v.split('|').map((x) => x.trim()).filter(Boolean) : []);
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-async function copyPhoto(url: string, bikeSlug: string, kind: PhotoKind, n: number) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return url; // keep the original URL if storage isn't set up
+async function copyPhoto(url: string, bikeId: string, kind: PhotoKind, n: number) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return url; // keep the original URL if storage isn't set up
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Photo download failed (${res.status}): ${url}`);
   const type = res.headers.get('content-type') ?? 'image/jpeg';
   const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
-  const blob = await put(`bikes/import/${bikeSlug}/${kind}/${String(n + 1).padStart(2, '0')}.${ext}`, await res.arrayBuffer(), {
-    access: 'public',
-    contentType: type,
-    addRandomSuffix: true,
-  });
+  const blob = await storeStaffImage(`bikes/${bikeId}/${kind}/${String(n + 1).padStart(2, '0')}.${ext}`, await res.arrayBuffer(), type.split(';')[0].trim());
   return blob.url;
 }
 
@@ -142,7 +138,7 @@ async function main() {
       await db.bikePhoto.deleteMany({ where: { bikeId: bike!.id, kind } });
       for (const [n, url] of urls.entries()) {
         try {
-          const stored = await copyPhoto(url, bike!.slug, kind, n);
+          const stored = await copyPhoto(url, bike!.id, kind, n);
           await db.bikePhoto.create({ data: { bikeId: bike!.id, kind, url: stored, sortOrder: n } });
         } catch (e) {
           problems.push(`row ${line}: ${e instanceof Error ? e.message : e}`);

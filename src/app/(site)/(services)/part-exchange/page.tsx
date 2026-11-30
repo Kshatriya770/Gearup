@@ -1,3 +1,4 @@
+import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
 import { FaqList } from '@/components/cms/FaqList';
@@ -20,6 +21,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PartExchangePage({ searchParams }: { searchParams: Promise<ValuationQuery & { bike?: string | string[] }> }) {
+  const content = await getServiceContent("part-exchange");
   const [bikes, query] = await Promise.all([getPublicBikes(), searchParams]);
   const prefill = valuationPrefill(query);
   return (
@@ -32,7 +34,8 @@ export default async function PartExchangePage({ searchParams }: { searchParams:
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Part-exchange</span></div>
 <h1 className="disp">Part-exchange <em>your bike</em></h1>
-<p className="lede">Put your reg in for a free valuation. Use your bike as the deposit on anything in stock, and we will settle any finance left on it.</p>
+<p className="lede">{content.intro}</p>
+{content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ticks">
 <span><Icon name="check" />Free and no obligation</span>
 <span><Icon name="check" />Outstanding finance settled</span>
@@ -161,7 +164,7 @@ export default async function PartExchangePage({ searchParams }: { searchParams:
 </section>
 <section className="sec dark">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Swap it for</span><h2 className="disp">Your next bike <em>is here</em></h2><p>Every one HPI checked, 120-point inspected and sold with warranty. Your part-ex goes towards any of them.</p></div><Link href="/used-bikes" className="btn btn-red">See all {bikes.length} {bikes.length === 1 ? 'bike' : 'bikes'} <Icon name="right" /></Link></div>
+<div className="sh"><div><span className="tag">Swap it for</span><h2 className="disp">Your next bike <em>is here</em></h2><p>Browse available bikes and tell us which one you would like to part-exchange against.</p></div><Link href="/used-bikes" className="btn btn-red">See all {bikes.length} {bikes.length === 1 ? 'bike' : 'bikes'} <Icon name="right" /></Link></div>
 <div className="stock">
 {bikes.slice(0, 3).map((b) => (
   <BikeCard key={b.slug} bike={b} />

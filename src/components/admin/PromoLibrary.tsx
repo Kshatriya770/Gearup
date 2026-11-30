@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
+import { uploadStaffMedia } from '@/lib/upload-staff-media';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { addPromoAssets, deletePromo, movePromo, updatePromo } from '@/app/admin/(panel)/promos/actions';
@@ -28,6 +28,8 @@ export function PromoLibrary({ promos }: { promos: Promo[] }) {
     if (!files?.length) return;
     setError('');
     const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    if (!list.length) return setError('Choose an image to upload.');
+    if (list.length > 30) return setError('Choose up to 30 banners at a time.');
     const done: { url: string; title: string; width?: number; height?: number }[] = [];
     try {
       for (const [i, file] of list.entries()) {
@@ -35,15 +37,21 @@ export function PromoLibrary({ promos }: { promos: Promo[] }) {
         const small = await resizeImage(file, PHOTO_MAX_SIDE.promo, 0.9);
         const bmp = await createImageBitmap(small);
         const safe = small.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-        const blob = await upload(`promos/${safe}`, small, { access: 'public', handleUploadUrl: '/api/admin/upload' });
+        const blob = await uploadStaffMedia(`promos/${safe}`, small);
         done.push({ url: blob.url, title: titleFromFile(file.name), width: bmp.width, height: bmp.height });
         bmp.close();
       }
-      setProgress('Saving…');
-      await addPromoAssets(done);
+
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed. Try again.');
-      if (done.length) await addPromoAssets(done);
+    }
+    try {
+      if (done.length) {
+        setProgress('Saving…');
+        await addPromoAssets(done);
+      }
+    } catch {
+      setError('Could not confirm that your banners were saved. Refresh the library before trying again.');
     } finally {
       setProgress('');
       if (input.current) input.current.value = '';

@@ -29,10 +29,10 @@ test('finance requires full information and each consent separately', () => {
   assert.ok(validateLead({ ...application, values: { ...application.values, fmm: '12' } }, now));
 });
 
-test('insurance cannot be accepted without the sharing agreement', () => {
-  const input = { type: 'insurance', email: 'test@example.invalid', phone: '07700900123', values: { ireg: 'AB12CDE', idob: '01 / 01 / 1990', ilic: 'A2', ipc: 'LS1 1AA', icov: 'Fully comprehensive', insuranceSharing: 'no' } };
-  assert.match(validateLead(input, now)!, /sharing/);
-  assert.equal(validateLead({ ...input, values: { ...input.values, insuranceSharing: 'yes' } }, now), null);
+test('insurance enquiry requires contact consent, not unspecified third-party sharing', () => {
+  const input = { type: 'insurance', email: 'test@example.invalid', phone: '07700900123', values: { ireg: 'AB12CDE', idob: '01 / 01 / 1990', ilic: 'A2', ipc: 'LS1 1AA', icov: 'Fully comprehensive', insuranceContactConsent: 'no' } };
+  assert.match(validateLead(input, now)!, /contacting/);
+  assert.equal(validateLead({ ...input, values: { ...input.values, insuranceContactConsent: 'yes' } }, now), null);
 });
 
 test('workshop requests use upcoming UK dates and reject stale or unknown slots', () => {
