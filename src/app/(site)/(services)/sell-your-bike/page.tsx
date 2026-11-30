@@ -1,7 +1,8 @@
+import { ServiceReviewSummary, ServiceReviews } from '@/components/cms/ServiceReviews';
 import { getServiceContent } from '@/server/services/cms';
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/server/services/cms';
+import { getBusiness, pageMetadata } from '@/server/services/cms';
 import { FaqList } from '@/components/cms/FaqList';
 import Link from 'next/link';
 import { LeadForm } from '@/components/forms/LeadForm';
@@ -19,6 +20,8 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function SellYourBikePage({ searchParams }: { searchParams: Promise<ValuationQuery> }) {
   const content = await getServiceContent("sell-your-bike");
+  const { copy } = content;
+  const biz = await getBusiness();
   const prefill = valuationPrefill(await searchParams);
   return (
     <div className="pg-sell-your-bike" style={{ display: 'contents' }}>
@@ -29,13 +32,13 @@ export default async function SellYourBikePage({ searchParams }: { searchParams:
 <div className="wrap">
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Sell your bike</span></div>
-<h1 className="disp">Sell your bike <em>to us</em></h1>
+<h1 className="disp">{copy.heroHeading} <em>{copy.heroAccent}</em></h1>
 <p className="lede">{content.intro}</p>
 {content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="mini">
-<div><b>Free</b><small>Valuation</small></div>
-<div><b>Bank</b><small>Transfer</small></div>
-<div><b>We collect</b><small>Nationwide</small></div>
+<div><b>{copy.valuationFact}</b><small>{copy.valuationCaption}</small></div>
+<div><b>{copy.transferFact}</b><small>{copy.transferCaption}</small></div>
+<div><b>{copy.collectionFact}</b><small>{copy.collectionCaption}</small></div>
 </div>
 </div>
 <LeadForm
@@ -44,20 +47,18 @@ export default async function SellYourBikePage({ searchParams }: { searchParams:
   id="value"
   success={
     <>
-      <h3>Thanks, we have it.</h3>
+      <h3>{copy.confirmationHeading}</h3>
       <div className="success mt1">
-        <Icon name="check" />
-        Our buyer will text your offer, usually the same working day.
-      </div>
+        <Icon name="check" />{copy.confirmationMessage}</div>
     </>
   }
 >
-<h3>What&apos;s my bike worth?</h3>
+<h3>{copy.valuationFormTitle}</h3>
 <label className="sr" htmlFor="sxr">Registration</label>
 <div className="plate"><span><i></i>UK</span><input id="sxr" defaultValue={prefill.registration} placeholder="ENTER REG" maxLength={8} /></div>
 <div className="row">
 <div className="sel"><label className="sr" htmlFor="sxm">Mileage</label><input id="sxm" defaultValue={prefill.mileage} placeholder="Mileage" inputMode="numeric" /></div>
-<div className="sel"><label className="sr" htmlFor="sxc">Condition</label><select id="sxc"><option>Condition</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Needs work</option></select><Icon name="down" /></div>
+<div className="sel"><label className="sr" htmlFor="sxc">Condition</label><select id="sxc" defaultValue={prefill.condition || "Condition"}><option>Condition</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Needs work</option></select><Icon name="down" /></div>
 </div>
 <div className="row">
 <div className="sel"><label className="sr" htmlFor="sxp">Postcode</label><input id="sxp" placeholder="Postcode" style={{ textTransform: 'uppercase' }} /></div>
@@ -68,74 +69,73 @@ export default async function SellYourBikePage({ searchParams }: { searchParams:
 <div className="sel"><label className="sr" htmlFor="sxt">Mobile</label><input id="sxt" type="tel" placeholder="Mobile" autoComplete="tel" /></div>
 </div>
 <div className="sell-photo-field"><LeadPhotoUpload /></div>
-<button className="btn btn-red">Get my offer <Icon name="right" /></button>
-<small>Free and no obligation. Buying too? <Link href="/part-exchange" style={{ textDecoration: 'underline', color: 'var(--ink)' }}>Part-exchange it</Link>.</small>
+<button className="btn btn-red">{copy.submitButton} <Icon name="right" /></button>
+<small>{copy.partExchangePrompt} <Link href="/part-exchange" style={{ textDecoration: 'underline', color: 'var(--ink)' }}>{copy.partExchangeLink}</Link>.</small>
 </LeadForm>
 </div>
 </section>
 <section className="sec">
 <div className="wrap">
-<div className="sh"><div><span className="tag">How it works</span><h2 className="disp">Sold in <em>four steps</em></h2><p>From reg number to money in your account. We do the legwork and the paperwork.</p></div></div>
+<div className="sh"><div><span className="tag">{copy.processTag}</span><h2 className="disp">{copy.processHeading} <em>{copy.processAccent}</em></h2><p>{copy.processIntro}</p></div></div>
 <ol className="how">
-<li><span className="ic"><Icon name="tag" /></span><h4><small>Step 01</small>Get your value</h4><p>Enter your reg and a few details. Add photos and we come back with a real offer.</p></li>
-<li><span className="ic"><Icon name="wrench" /></span><h4><small>Step 02</small>We inspect it</h4><p>A quick look over the bike and paperwork, at our showroom or at your door.</p></li>
-<li><span className="ic"><Icon name="card" /></span><h4><small>Step 03</small>Get paid</h4><p>Agree the price and we pay by bank transfer. Any finance owed is settled first.</p></li>
-<li><span className="ic"><Icon name="truck" /></span><h4><small>Step 04</small>We collect</h4><p>Drop it off, or we pick it up from your door. We handle the V5C change.</p></li>
+<li><span className="ic"><Icon name="tag" /></span><h4><small>Step 01</small>{copy.valuationTitle}</h4><p>{copy.valuationDetails}</p></li>
+<li><span className="ic"><Icon name="wrench" /></span><h4><small>Step 02</small>{copy.inspectionTitle}</h4><p>{copy.inspectionDetails}</p></li>
+<li><span className="ic"><Icon name="card" /></span><h4><small>Step 03</small>{copy.paymentTitle}</h4><p>{copy.paymentDetails}</p></li>
+<li><span className="ic"><Icon name="truck" /></span><h4><small>Step 04</small>{copy.collectionTitle}</h4><p>{copy.collectionDetails}</p></li>
 </ol>
 </div>
 </section>
 <section className="sec paper">
 <div className="wrap buy">
-<div className="ph"><img src="/assets/images/lifestyle/bike-quiet-road.webp" alt="Motorbike parked on a quiet road" /><div className="big"><b>We&apos;re buying</b><small>All year round</small></div></div>
+<div className="ph"><img src="/assets/images/lifestyle/bike-quiet-road.webp" alt="Motorbike parked on a quiet road" /><div className="big"><b>{copy.buyingPhotoHeading}</b><small>{copy.buyingPhotoCaption}</small></div></div>
 <div>
-<div className="sh" style={{ marginBottom: 0 }}><div><span className="tag">What we buy</span><h2 className="disp">Most bikes, <em>most makes</em></h2><p>We need good used bikes for our forecourt. If it is road legal, or could be, talk to us.</p></div></div>
+<div className="sh" style={{ marginBottom: 0 }}><div><span className="tag">{copy.buyingTag}</span><h2 className="disp">{copy.buyingHeading} <em>{copy.buyingAccent}</em></h2><p>{copy.buyingIntro}</p></div></div>
 <div className="wtypes">
-<a href="#value"><img src="/assets/images/cutouts/kawasaki-ninja-zx6r.webp" alt="" /><b>Sportsbikes</b></a>
-<a href="#value"><img src="/assets/images/cutouts/kawasaki-z900.webp" alt="" /><b>Naked</b></a>
-<a href="#value"><img src="/assets/images/cutouts/bmw-r1250gs.webp" alt="" /><b>Adventure</b></a>
-<a href="#value"><img src="/assets/images/cutouts/harley-davidson-iron-883.webp" alt="" /><b>Cruisers</b></a>
-<a href="#value"><img src="/assets/images/cutouts/triumph-bonneville.webp" alt="" /><b>Classic</b></a>
-<a href="#value"><img src="/assets/images/cutouts/honda-forza.webp" alt="" /><b>Scooters &amp; 125s</b></a>
+<a href="#value"><img src="/assets/images/cutouts/kawasaki-ninja-zx6r.webp" alt="" /><b>{copy.sportsbikeLabel}</b></a>
+<a href="#value"><img src="/assets/images/cutouts/kawasaki-z900.webp" alt="" /><b>{copy.nakedLabel}</b></a>
+<a href="#value"><img src="/assets/images/cutouts/bmw-r1250gs.webp" alt="" /><b>{copy.adventureLabel}</b></a>
+<a href="#value"><img src="/assets/images/cutouts/harley-davidson-iron-883.webp" alt="" /><b>{copy.cruiserLabel}</b></a>
+<a href="#value"><img src="/assets/images/cutouts/triumph-bonneville.webp" alt="" /><b>{copy.classicLabel}</b></a>
+<a href="#value"><img src="/assets/images/cutouts/honda-forza.webp" alt="" /><b>{copy.scooterLabel}</b></a>
 </div>
 <ul className="clist cols mt2">
-<li><Icon name="check" />All mainstream makes</li>
-<li><Icon name="check" />Learner 125s to 1,200cc+</li>
-<li><Icon name="check" />Bikes with finance owing</li>
-<li><Icon name="check" />High miles considered</li>
-<li><Icon name="check" />Non-runners and project bikes</li>
-<li><Icon name="check" />Modified bikes</li>
+<li><Icon name="check" />{copy.makesItem}</li>
+<li><Icon name="check" />{copy.capacityItem}</li>
+<li><Icon name="check" />{copy.financeItem}</li>
+<li><Icon name="check" />{copy.highMileageItem}</li>
+<li><Icon name="check" />{copy.projectsItem}</li>
+<li><Icon name="check" />{copy.modifiedItem}</li>
 </ul>
-<p className="notbuy"><b>What we can&apos;t buy:</b> bikes without a V5C, bikes that fail an HPI check, or bikes you can&apos;t prove you own.</p>
+<p className="notbuy"><b>{copy.exclusionsHeading}</b> {copy.exclusionsDetails}</p>
 </div>
 </div>
 </section>
 <section className="sec">
 <div className="wrap">
-<div className="sh"><div><span className="tag">GearUp vs private sale</span><h2 className="disp">Skip the <em>hassle</em></h2><p>A private sale can get you a little more. Here is what it costs you in time and risk.</p></div><a href="#value" className="btn btn-red">Value my bike <Icon name="right" /></a></div>
-<div style={{ overflowX: 'auto' }}><table className="compare"><thead><tr><th>Selling your bike</th><th className="us">Sell to GearUp</th><th>Private sale</th></tr></thead><tbody>
-<tr><td>Free valuation up front</td><td className="us"><Icon name="check" className="i y" /></td><td>You guess the price</td></tr>
-<tr><td>No adverts, calls or no-shows</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
-<tr><td>No strangers test-riding your bike</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
-<tr><td>Outstanding finance settled for you</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
-<tr><td>Safe bank transfer, no payment scams</td><td className="us"><Icon name="check" className="i y" /></td><td>Risky</td></tr>
-<tr><td>Collection from your door</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
-<tr><td>V5C paperwork handled</td><td className="us"><Icon name="check" className="i y" /></td><td>You do it</td></tr>
-<tr><td>Time you spend selling</td><td className="us"><b>One form</b></td><td>Adverts, calls, viewings</td></tr>
+<div className="sh"><div><span className="tag">{copy.comparisonTag}</span><h2 className="disp">{copy.comparisonHeading} <em>{copy.comparisonAccent}</em></h2><p>{copy.comparisonIntro}</p></div><a href="#value" className="btn btn-red">{copy.valuationLink} <Icon name="right" /></a></div>
+<div style={{ overflowX: 'auto' }}><table className="compare"><thead><tr><th>{copy.featureColumn}</th><th className="us">{copy.dealerColumn}</th><th>{copy.privateColumn}</th></tr></thead><tbody>
+<tr><td>{copy.valuationFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td>{copy.valuationPrivate}</td></tr>
+<tr><td>{copy.advertsFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
+<tr><td>{copy.ridersFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
+<tr><td>{copy.financeFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
+<tr><td>{copy.paymentFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td>{copy.paymentPrivate}</td></tr>
+<tr><td>{copy.collectionFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td><Icon name="x" className="i n" /></td></tr>
+<tr><td>{copy.paperworkFeature}</td><td className="us"><Icon name="check" className="i y" /></td><td>{copy.paperworkPrivate}</td></tr>
+<tr><td>{copy.timeFeature}</td><td className="us"><b>{copy.timeDealer}</b></td><td>{copy.timePrivate}</td></tr>
 </tbody></table></div>
 </div>
 </section>
 <section className="sec dark">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Reviews</span><h2 className="disp">Riders <em>rate us</em></h2>
-<div className="tpbar"><span className="stars"><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i className="half"><svg><use href="#i-star" /></svg></i></span><span><b>Great</b> · 4.2 out of 5 from 22 reviews on Trustpilot</span></div></div>
-<Link href="/about#reviews" className="lnk" style={{ color: '#fff' }}>Read every review <Icon name="right" /></Link></div>
-<div className="revs"><article className="rq"><span className="stars"><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i></span><p>Amazing service and people they really made me feel at ease when purchasing my first vehicle they explained in depth everything I need to do and everything about the vehicle&hellip;</p><footer><b>Adeeb R.</b> · 17 Apr 2025 · Trustpilot</footer></article>
-<div className="rsm"><article className="rs"><span className="stars"><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i></span><p>Very professional, friendly, helpful. Answered my questions about mopeds as I have never bought one before. Sorted all the paperwork out for me&hellip;</p><footer><b>Sharon A.</b> · 24 May 2024 · Trustpilot</footer></article><article className="rs"><span className="stars"><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i><i><svg><use href="#i-star" /></svg></i></span><p>I was over 200 miles away from them, they offered to deliver the bike the same day I bought it which I was so thrilled about&hellip;</p><footer><b>David L.</b> · 13 Mar 2025 · Trustpilot</footer></article></div></div>
+<div className="sh"><div><span className="tag">{copy.reviewsTag}</span><h2 className="disp">{copy.reviewsHeading} <em>{copy.reviewsAccent}</em></h2>
+<ServiceReviewSummary trustpilot={biz.trustpilot} /></div>
+<Link href="/about#reviews" className="lnk" style={{ color: '#fff' }}>{copy.reviewsLink} <Icon name="right" /></Link></div>
+<ServiceReviews />
 </div>
 </section>
 <section className="sec">
 <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,.8fr) minmax(0,1.2fr)', gap: '50px' }} id="faqgrid">
-<div><span className="sh"><span className="tag">Selling FAQs</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>Before <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>you sell</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>Questions about your bike? WhatsApp us a few photos.</p><Link href="/contact" className="btn btn-ink mt2">Contact us <Icon name="right" /></Link></div>
+<div><span className="sh"><span className="tag">{copy.faqTag}</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>{copy.faqHeading} <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.faqAccent}</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>{copy.faqIntro}</p><Link href="/contact" className="btn btn-ink mt2">{copy.contactLink} <Icon name="right" /></Link></div>
 <FaqList section="sell-your-bike" openFirst />
 </div>
 </section>

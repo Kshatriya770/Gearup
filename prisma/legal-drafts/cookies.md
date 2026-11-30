@@ -2,11 +2,15 @@ Cookies are small files a website saves on your device. This page explains the o
 
 ## Cookies we use
 
-Our website only uses cookies and similar storage that it needs to work. These do not need your consent, and they do not track you across other websites.
+Our website uses essential cookies and browser storage to provide the following features.
 
 - **Sign-in cookie**: keeps you signed in to your GearUp account or our staff system. It is removed when you sign out or it expires.
 - **Basket and saved preferences**: your accessories basket and some display choices are saved in your browser, so they are still there when you come back. They never leave your device unless you check out.
 - **Security**: our hosting provider may use cookies to protect the website from attacks and spam.
+
+## Recently viewed motorcycles
+
+If you choose “Accept all”, we remember the last six motorcycles you viewed in this browser. We store their listing identifiers on your device so you can return to them from our stock pages. Use “Clear history” in the Recently viewed motorcycles section to remove the list. Choosing “Essential only” in Cookie settings also clears the list and stops new views being saved.
 
 ## Payments
 
@@ -24,7 +28,7 @@ We do not currently use analytics or advertising cookies. If we add them in the 
 
 When you first visit, a banner asks you to choose:
 
-- **Accept all**: essential cookies, plus analytics cookies if we add them.
+- **Accept all**: essential cookies, recently viewed motorcycles and analytics cookies if we add them.
 - **Essential only**: only the cookies the website needs to work.
 
 You can change your choice at any time with the "Cookie settings" link at the bottom of every page.

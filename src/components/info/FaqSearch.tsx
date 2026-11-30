@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
 /** FAQ page search: hides questions that don't match and opens the ones that do. */
-export function FaqSearch() {
+export function FaqSearch({ phone }: { phone: string }) {
   const [q, setQ] = useState('');
   const [none, setNone] = useState(false);
 
@@ -44,7 +44,7 @@ export function FaqSearch() {
           Search
         </button>
       </form>
-      {none && <p style={{ marginTop: 10, color: '#d2d2d8' }}>No answers match that. Try another word, or call us on 0744 072 1478.</p>}
+      {none && <p style={{ marginTop: 10, color: '#d2d2d8' }}>No answers match that. Try another word, or call us on {phone}.</p>}
     </>
   );
 }

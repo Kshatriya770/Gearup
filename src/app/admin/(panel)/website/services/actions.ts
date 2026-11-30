@@ -11,12 +11,20 @@ export async function saveService(_previous: string, form: FormData) {
   if (!isServiceSlug(slug)) return 'Unknown service.';
   const value = parseServiceForm(slug, form);
   if (typeof value === 'string') return value;
+  const revision = form.get('revision');
+  if (typeof revision !== 'string' || (revision && !Number.isFinite(Date.parse(revision)))) return 'Reload the page and try again.';
   const key = 'service:' + slug;
-  await db.$transaction([
-    db.setting.upsert({ where: { key }, create: { key, value }, update: { value } }),
-    db.auditLog.create({ data: { userId: staff.id, action: 'cms.service', entity: 'cms', entityId: key } }),
-  ]);
+  const saved = await db.$transaction(async tx => {
+    const result = revision
+      ? await tx.setting.updateMany({ where: { key, updatedAt: new Date(revision) }, data: { value } })
+      : await tx.setting.createMany({ data: [{ key, value }], skipDuplicates: true });
+    if (!result.count) return false;
+    await tx.auditLog.create({ data: { userId: staff.id, action: 'cms.service', entity: 'cms', entityId: key } });
+    return true;
+  });
+  if (!saved) return 'Another editor saved this page. Copy your changes, reload, then apply them to the latest version.';
   updateTag(CMS_TAG);
   revalidatePath('/' + slug);
+  revalidatePath('/admin/website/services');
   return 'Saved. The website is updated.';
 }

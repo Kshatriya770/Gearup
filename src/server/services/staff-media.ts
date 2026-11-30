@@ -1,6 +1,6 @@
 import 'server-only';
 import { del } from '@vercel/blob';
-import { adminUploadPolicy, mediaBuckets } from '@/lib/admin-upload-policy';
+import { adminUploadPolicy, mediaBuckets, videoBucketLimit } from '@/lib/admin-upload-policy';
 
 /** Only remove objects belonging to the expected public media folder. */
 export async function removeStaffMedia(value: string, folders: string[]) {
@@ -23,5 +23,20 @@ export async function removeStaffMedia(value: string, folders: string[]) {
       body: JSON.stringify({ prefixes: [path] }),
     });
     if (!res.ok) throw new Error('Staff media cleanup failed.');
+  }
+}
+
+export async function staffVideoMaxBytes() {
+  const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = mediaBuckets.videos.name;
+  if (!base || !key || bucket === process.env.LEAD_PHOTO_BUCKET) return 0;
+  try {
+    const response = await fetch(`${base}/storage/v1/bucket/${bucket}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
+    });
+    return response.ok ? videoBucketLimit(await response.json()) : 0;
+  } catch {
+    return 0;
   }
 }

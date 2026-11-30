@@ -35,7 +35,7 @@ export function AlertForm({ doneText = 'Request saved. Our team will review what
       return;
     }
     const data = await res?.json().catch(() => null);
-    setError(data?.error ?? 'Something went wrong. Please call us on 0744 072 1478.');
+    setError(data?.error ?? 'Something went wrong. Please try again or contact the showroom.');
     setState('idle');
   }
 

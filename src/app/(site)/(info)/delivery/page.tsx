@@ -12,35 +12,36 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function DeliveryPage() {
   const content = await getServiceContent("delivery");
+  const { copy } = content;
   const business = await getBusiness();
   return <div className="pg-delivery">
     <section className="phero">
       <div className="slab" aria-hidden="true" />
       <div className="wrap delivery-intro">
         <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Delivery</span></div>
-        <h1 className="disp">Your bike.<br /><em>Delivered.</em></h1>
+        <h1 className="disp">{copy.heroHeading}<br /><em>{copy.heroAccent}</em></h1>
         <p className="lede">{content.intro}</p>
 {content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
-        <div className="ctas"><Link href="/contact#enquiry" className="btn btn-red">Request a delivery quote <Icon name="right" /></Link><a href={telHref(business.phone)} className="btn btn-ghost"><Icon name="phone" />Call Us</a></div>
+        <div className="ctas"><Link href="/contact#enquiry" className="btn btn-red">{copy.quoteButton} <Icon name="right" /></Link><a href={telHref(business.phone)} className="btn btn-ghost"><Icon name="phone" />{copy.phoneButton}</a></div>
       </div>
     </section>
     <section className="sec">
       <div className="wrap">
         <div className="delivery-options">
-          <article><Icon name="truck" /><h2 className="disp">To your door</h2><p>Choose a bike from our current stock and send us your delivery postcode. Our team will confirm availability, the delivery price and a suitable date before you make arrangements.</p><Link href="/contact#enquiry" className="lnk">Ask about delivery <Icon name="right" /></Link></article>
-          <article><Icon name="home" /><h2 className="disp">From our showroom</h2><p>Prefer to collect? Contact us to arrange a convenient handover time and confirm the bike is ready. We’ll let you know what to bring and answer any questions before your visit.</p><Link href="/contact" className="lnk">Arrange collection <Icon name="right" /></Link></article>
+          <article><Icon name="truck" /><h2 className="disp">{copy.deliveryHeading}</h2><p>{copy.deliveryDetails}</p><Link href="/contact#enquiry" className="lnk">{copy.deliveryLink} <Icon name="right" /></Link></article>
+          <article><Icon name="home" /><h2 className="disp">{copy.collectionHeading}</h2><p>{copy.collectionDetails}</p><Link href="/contact" className="lnk">{copy.collectionLink} <Icon name="right" /></Link></article>
         </div>
       </div>
     </section>
     <section className="sec paper">
       <div className="wrap delivery-questions">
-        <h2 className="disp">Before we <em>set off</em></h2>
+        <h2 className="disp">{copy.faqHeading} <em>{copy.faqAccent}</em></h2>
         <div className="faq">
-          <details><summary>How much will delivery cost?</summary><p>Send us the bike you are interested in and your postcode. We’ll confirm the price with you before delivery is arranged.</p></details>
-          <details><summary>When can my bike be delivered?</summary><p>Contact the team to check the bike’s preparation status and available delivery dates. We’ll agree a date with you.</p></details>
-          <details><summary>Can I arrange a part-exchange as well?</summary><p>Let us know about your current bike when you enquire. You can start with our <Link href="/part-exchange">part-exchange form</Link> so the team has its details.</p></details>
+          <details><summary>{copy.costQuestion}</summary><p>{copy.costAnswer}</p></details>
+          <details><summary>{copy.timingQuestion}</summary><p>{copy.timingAnswer}</p></details>
+          <details><summary>{copy.tradeQuestion}</summary><p>{copy.tradeAnswerBeforeLink} <Link href="/part-exchange">{copy.tradeAnswerLink}</Link> {copy.tradeAnswerAfterLink}</p></details>
         </div>
-        <a href={waHref(business.whatsapp)} className="btn btn-wa" target="_blank" rel="noopener"><Icon name="wa" />Ask us on WhatsApp</a>
+        <a href={waHref(business.whatsapp)} className="btn btn-wa" target="_blank" rel="noopener"><Icon name="wa" />{copy.whatsappButton}</a>
       </div>
     </section>
   </div>;

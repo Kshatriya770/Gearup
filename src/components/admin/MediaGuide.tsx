@@ -1,7 +1,7 @@
 import { mediaGuide } from '@/lib/media-guide';
 
 /** Collapsible "what to upload" guide for staff, shown above the photo sections. */
-export function MediaGuide({ open = false }: { open?: boolean }) {
+export function MediaGuide({ open = false, videoMaxBytes }: { open?: boolean; videoMaxBytes: number }) {
   return (
     <details className="adm-card adm-guide" open={open}>
       <summary>
@@ -11,7 +11,7 @@ export function MediaGuide({ open = false }: { open?: boolean }) {
         Photo & video guide: what quality to use
       </summary>
       <div className="adm-guide-grid">
-        {mediaGuide.map((g) => (
+        {mediaGuide(videoMaxBytes).map((g) => (
           <section key={g.title}>
             <h3>{g.title}</h3>
             <ul>

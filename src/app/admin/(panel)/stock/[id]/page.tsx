@@ -7,6 +7,7 @@ import { CutoutManager } from '@/components/admin/CutoutManager';
 import { MediaGuide } from '@/components/admin/MediaGuide';
 import { PhotoManager } from '@/components/admin/PhotoManager';
 import { VideoManager } from '@/components/admin/VideoManager';
+import { staffVideoMaxBytes } from '@/server/services/staff-media';
 import { db } from '@/server/db';
 
 export const metadata: Metadata = { title: 'Edit bike' };
@@ -37,6 +38,7 @@ export default async function EditBikePage({ params, searchParams }: { params: P
   });
   if (!bike) notFound();
 
+  const videoMaxBytes = await staffVideoMaxBytes();
   const values: BikeFormValues = {
     id: bike.id,
     registration: bike.registration,
@@ -121,9 +123,9 @@ export default async function EditBikePage({ params, searchParams }: { params: P
 
       <div className="adm-edit">
         <div className="adm-edit-main">
-          <MediaGuide open={Boolean(created)} />
+          <MediaGuide videoMaxBytes={videoMaxBytes} open={Boolean(created)} />
           <PhotoManager bikeId={bike.id} kind="main" photos={photos('main')} />
-          <VideoManager bikeId={bike.id} videoUrl={bike.videoUrl} />
+          <VideoManager maxBytes={videoMaxBytes} bikeId={bike.id} videoUrl={bike.videoUrl} />
           <CutoutManager bikeId={bike.id} url={bike.cutoutUrl} />
           <PhotoManager bikeId={bike.id} kind="detail" photos={photos('detail')} />
           <PhotoManager bikeId={bike.id} kind="receipt" photos={photos('receipt')} />

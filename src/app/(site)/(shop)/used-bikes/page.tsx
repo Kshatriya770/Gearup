@@ -1,8 +1,10 @@
+import { getPageContent } from '@/server/services/page-content';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { BikeListing } from '@/components/bikes/BikeListing';
+import { RecentlyViewed } from '@/components/bikes/RecentlyViewed';
 import { FilterSelect } from '@/components/bikes/FilterSelect';
 import { AlertForm } from '@/components/forms/AlertForm';
 import { Icon } from '@/components/ui/Icon';
@@ -21,7 +23,7 @@ import {
   type Filters,
   type SearchParams,
 } from '@/lib/bike-filters';
-import { styleLabels } from '@/lib/bikes';
+import { bikeCardData, styleLabels } from '@/lib/bikes';
 import { gbp, monthlyPayment } from '@/lib/format';
 import { getPublicBikes } from '@/server/services/bikes';
 import type { Bike } from '@/types';
@@ -166,10 +168,27 @@ const quick: { label: string; key: string; value?: string }[] = [
 ];
 
 export default async function UsedBikesPage({ searchParams }: Props) {
+  const copy = await getPageContent('stock');
+  const promoTile = (
+    <div className="promo-tile">
+      <div>
+        <span className="lab" style={{ fontSize: 13 }}>
+          {copy.promoLabel}
+        </span>
+        <h3>{copy.promoHeading}</h3>
+        <p>{copy.promoText}</p>
+      </div>
+      <Link href="/part-exchange" className="btn btn-white">
+        {copy.promoButton} <Icon name="right" />
+      </Link>
+    </div>
+  );
   const sp = await searchParams;
   const all = await getPublicBikes();
   const f = parseFilters(sp);
-  const bikes = applyFilters(all, f);
+  const matching = new Set(applyFilters(all, f).map((bike) => bike.slug));
+  const publicCards = all.map(bikeCardData);
+  const bikes = publicCards.filter((bike) => matching.has(bike.slug));
   const pills = appliedPills(f, sp, all);
   const cheapest = all.length ? Math.min(...all.map((b) => b.price)) : 0;
   const isOn = (key: string, value?: string) => {
@@ -186,22 +205,18 @@ export default async function UsedBikesPage({ searchParams }: Props) {
         <div className="wrap">
           <div>
             <div className="crumbs">
-              <Link href="/">Home</Link>
+              <Link href="/">{copy.LinkHome}</Link>
               <span className="s">/</span>
-              <span>Motorbikes</span>
+              <span>{copy.spanMotorbikes}</span>
             </div>
-            <h1 className="disp">
-              Motorbikes <em>in stock</em>
+            <h1 className="disp">{copy.h1Motorbikes}{" "}<em>{copy.emInStock}</em>
             </h1>
             <p className="lede">
-              {all.length} bikes in stock. View photos, specifications and available records for each bike. Reserve any bike online for £99.
-            </p>
+              {all.length}{" "}{copy.pBikesInStockViewPhotosSpecificationsAndAvailableRecords}</p>
           </div>
           <div className="pbox">
             <b>{all.length}</b>
-            <small>
-              bikes in stock today, from {gbp(cheapest)} or {gbp(Math.round(monthlyPayment(cheapest, 48)))}/month
-            </small>
+            <small>{copy.smallBikesInStockTodayFrom}{" "}{gbp(cheapest)}{" "}{copy.smallOr}{" "}{gbp(Math.round(monthlyPayment(cheapest, 48)))}{copy.smallMonth}</small>
           </div>
         </div>
       </section>
@@ -209,20 +224,15 @@ export default async function UsedBikesPage({ searchParams }: Props) {
       <section className="sec" style={{ paddingTop: 40 }}>
         <div className="wrap">
           <nav className="ntabs" aria-label="Bike condition">
-            <Link href={toggleHref(sp, 'condition')} scroll={false} aria-current={!f.condition ? 'page' : undefined} className={!f.condition ? 'on' : undefined}>
-              All bikes <i>{usedCount + newCount}</i>
+            <Link href={toggleHref(sp, 'condition')} scroll={false} aria-current={!f.condition ? 'page' : undefined} className={!f.condition ? 'on' : undefined}>All bikes{" "}<i>{usedCount + newCount}</i>
             </Link>
-            <Link href={setHref(sp, 'condition', 'used')} scroll={false} aria-current={f.condition === 'used' ? 'page' : undefined} className={f.condition === 'used' ? 'on' : undefined}>
-              Used <i>{usedCount}</i>
+            <Link href={setHref(sp, 'condition', 'used')} scroll={false} aria-current={f.condition === 'used' ? 'page' : undefined} className={f.condition === 'used' ? 'on' : undefined}>Used{" "}<i>{usedCount}</i>
             </Link>
-            <Link href={setHref(sp, 'condition', 'new')} scroll={false} aria-current={f.condition === 'new' ? 'page' : undefined} className={f.condition === 'new' ? 'on' : undefined}>
-              New <i>{newCount}</i>
+            <Link href={setHref(sp, 'condition', 'new')} scroll={false} aria-current={f.condition === 'new' ? 'page' : undefined} className={f.condition === 'new' ? 'on' : undefined}>New{" "}<i>{newCount}</i>
             </Link>
           </nav>
           <div className="chips" style={{ marginBottom: 26 }}>
-            <Link href="/used-bikes" scroll={false} className={`chip${pills.length === 0 ? ' on' : ''}`}>
-              All bikes
-            </Link>
+            <Link href="/used-bikes" scroll={false} className={`chip${pills.length === 0 ? ' on' : ''}`}>All bikes</Link>
             {quick.map((q) => (
               <Link key={q.label} href={q.key === 'max' ? (isOn('max', q.value) ? toggleHref(sp, 'max') : setHref(sp, 'max', q.value!)) : toggleHref(sp, q.key, q.value)} scroll={false} className={`chip${isOn(q.key, q.value) ? ' on' : ''}`} rel="nofollow">
                 {q.label}
@@ -245,13 +255,14 @@ export default async function UsedBikesPage({ searchParams }: Props) {
         </div>
       </section>
 
+      <RecentlyViewed publicStock={publicCards} />
+
       <section className="alertband">
         <div className="wrap">
           <div>
-            <h2 className="disp">
-              Can&apos;t see <em>the one?</em>
+            <h2 className="disp">{copy.h2CanTSee}{" "}<em>{copy.emTheOne}</em>
             </h2>
-            <p>Tell our team what you are looking for. We can review your request and contact you about suitable stock.</p>
+            <p>{copy.pTellOurTeamWhatYouAreLookingForWe}</p>
           </div>
           <AlertForm doneText="Request saved. Our team will review what you are looking for." />
         </div>
@@ -259,18 +270,3 @@ export default async function UsedBikesPage({ searchParams }: Props) {
     </>
   );
 }
-
-const promoTile = (
-  <div className="promo-tile">
-    <div>
-      <span className="lab" style={{ fontSize: 13 }}>
-        Part exchange
-      </span>
-      <h3>What&apos;s your bike worth?</h3>
-      <p>Use your current bike as the deposit on any of these.</p>
-    </div>
-    <Link href="/part-exchange" className="btn btn-white">
-      Value my bike <Icon name="right" />
-    </Link>
-  </div>
-);

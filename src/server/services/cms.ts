@@ -1,5 +1,5 @@
 import 'server-only';
-import { serviceDefaults, type ServiceContent, type ServiceSlug } from "@/lib/service-content";
+import { resolveServiceContent, type ServiceSlug } from "@/lib/service-content";
 import { unstable_cache } from 'next/cache';
 import type { Metadata } from 'next';
 import { defaultBusiness, legalPages, type Business, type LegalPage, type LegalSlug, type SeoEntry } from '@/lib/cms';
@@ -87,6 +87,11 @@ export async function getBanners(placement: string) {
   );
 }
 
-export async function getServiceContent(slug: ServiceSlug, fresh = false): Promise<ServiceContent> {
-  return (await setting<ServiceContent>('service:' + slug, fresh)) ?? { intro: serviceDefaults[slug], body: '', rates: [] };
+export async function getServiceContent<Slug extends ServiceSlug>(slug: Slug, fresh = false) {
+  return resolveServiceContent(slug, await setting('service:' + slug, fresh));
+}
+
+export async function getServiceEditor(slug: ServiceSlug) {
+  const row = await db.setting.findUnique({ where: { key: 'service:' + slug } });
+  return { content: resolveServiceContent(slug, row?.value), revision: row?.updatedAt.toISOString() ?? '' };
 }

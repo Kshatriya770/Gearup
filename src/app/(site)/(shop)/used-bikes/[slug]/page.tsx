@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BikeBadge, BikeCard } from '@/components/bikes/BikeCard';
 import { BikeGallery } from '@/components/bikes/BikeGallery';
+import { RecentlyViewed } from '@/components/bikes/RecentlyViewed';
 import { PhotoGrid } from '@/components/bikes/PhotoGrid';
 import { ShareButton } from '@/components/bikes/ShareButton';
 import { DeliveryQuote } from '@/components/forms/DeliveryQuote';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Tabs } from '@/components/ui/Tabs';
-import { bikeName, similarBikes, styleLabels } from '@/lib/bikes';
+import { bikeCardData, bikeName, similarBikes, styleLabels } from '@/lib/bikes';
 import { getPublicBike, getPublicBikes } from '@/server/services/bikes';
 import { gbp, monthlyPayment } from '@/lib/format';
 import { PHASE2 } from '@/lib/features';
@@ -366,6 +367,7 @@ export default async function BikePage({ params }: Props) {
           </div>
         </div>
       </section>
+      <RecentlyViewed publicStock={allBikes.map(bikeCardData)} currentSlug={bike.slug} />
     </>
   );
 }

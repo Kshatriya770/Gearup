@@ -1,3 +1,4 @@
+import { getPageContent } from '@/server/services/page-content';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -25,6 +26,7 @@ const icons: Record<LegalSlug, IconName> = {
 
 /** One page that links to every policy, so the footer only needs a single link. */
 export default async function LegalHubPage() {
+  const copy = await getPageContent('legal');
   const slugs = Object.keys(legalPages) as LegalSlug[];
   const pages = await Promise.all(slugs.map((s) => getLegalPage(s)));
   return (
@@ -34,14 +36,13 @@ export default async function LegalHubPage() {
         <div className="wrap">
           <div>
             <div className="crumbs">
-              <Link href="/">Home</Link>
+              <Link href="/">{copy.LinkHome}</Link>
               <span className="s">/</span>
-              <span>Legal &amp; policies</span>
+              <span>{copy.spanLegalPolicies}</span>
             </div>
-            <h1 className="disp">
-              Legal &amp; <em>policies</em>
+            <h1 className="disp">{copy.h1Legal}{" "}<em>{copy.emPolicies}</em>
             </h1>
-            <p className="lede">Everything you need to know about buying from GearUp Motorcycles, in plain English.</p>
+            <p className="lede">{copy.pEverythingYouNeedToKnowAboutBuyingFromGearUp}</p>
           </div>
         </div>
       </section>
@@ -55,14 +56,13 @@ export default async function LegalHubPage() {
                 </span>
                 <span>
                   <b>{pages[i].title || legalPages[s].title}</b>
-                  <small>{legalPages[s].about}</small>
+                  <small>{copy['policy' + s.replaceAll('-', '')]}</small>
                 </span>
                 <Icon name="right" className="i lc-go" />
               </Link>
             ))}
           </div>
-          <p className="muted mt2" style={{ fontSize: 14 }}>
-            Want to change your cookie choice? <CookieSettingsLink />
+          <p className="muted mt2" style={{ fontSize: 14 }}>{copy.pWantToChangeYourCookieChoice}{" "}<CookieSettingsLink />
           </p>
         </div>
       </section>

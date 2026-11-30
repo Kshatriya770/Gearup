@@ -9,7 +9,12 @@ export async function uploadStaffMedia(path: string, file: File, progress?: (per
     body: JSON.stringify({ path: uploadPath, type: file.type, size: file.size }),
   });
   const ticket = await response.json().catch(() => null);
-  if (!response.ok || !ticket?.signedUrl || !ticket?.url) throw new Error(ticket?.error || 'Upload could not start. Refresh the admin page and try again.');
+  if (!response.ok || (!ticket?.signedUrl && !ticket?.resumable) || !ticket?.url) throw new Error(ticket?.error || 'Upload could not start. Refresh the admin page and try again.');
+  if (ticket.resumable) {
+    const { uploadResumableVideo } = await import('./resumable-video');
+    await uploadResumableVideo(ticket.resumable, file, progress);
+    return { url: ticket.url };
+  }
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', ticket.signedUrl);

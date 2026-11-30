@@ -1,3 +1,4 @@
+import { getPageContent } from '@/server/services/page-content';
 import type { Metadata } from 'next';
 import { telHref, waHref } from '@/lib/cms';
 import { getBusiness, pageMetadata } from '@/server/services/cms';
@@ -17,6 +18,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ bike?: string | string[] }> }) {
+  const copy = await getPageContent('contact');
   const [biz, bikes, query] = await Promise.all([getBusiness(), getPublicBikes(), searchParams]);
   const addr = biz.address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const addrMain = addr[0] ?? 'Leeds, West Yorkshire';
@@ -30,24 +32,24 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <div className="slab" aria-hidden="true"></div>
 <div className="wrap" style={{ paddingBottom: '76px' }}>
 <div>
-<div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Contact us</span></div>
-<h1 className="disp">Talk to <em>a real person</em></h1>
-<p className="lede">Questions about a bike, finance or delivery? Call, WhatsApp or send a message. You will get a straight answer from someone who knows the bike.</p>
+<div className="crumbs"><Link href="/">{copy.LinkHome}</Link><span className="s">/</span><span>{copy.spanContactUs}</span></div>
+<h1 className="disp">{copy.h1TalkTo}{" "}<em>{copy.emARealPerson}</em></h1>
+<p className="lede">{copy.pQuestionsAboutABikeFinanceOrDeliveryCallWhatsApp}</p>
 </div>
 <div className="pbox">
-<span className="open">Showroom enquiries</span>
+<span className="open">{copy.spanShowroomEnquiries}</span>
 <div><b>{biz.phone}</b><small>{biz.hours.map(([day, time]) => `${day} ${time}`).join(" · ")}</small></div>
-<div className="row"><a href={telHref(biz.phone)} className="btn btn-red"><Icon name="phone" />Call now</a><a href={waHref(biz.whatsapp)} className="btn btn-ghost"><Icon name="chat" />WhatsApp</a></div>
+<div className="row"><a href={telHref(biz.phone)} className="btn btn-red"><Icon name="phone" />{copy.aCallNow}</a><a href={waHref(biz.whatsapp)} className="btn btn-ghost"><Icon name="chat" />{copy.aWhatsApp}</a></div>
 </div>
 </div>
 </section>
 <section className="sec" style={{ paddingTop: 0 }}>
 <div className="wrap">
 <div className="cblocks four">
-<div className="cblock"><span className="ic"><Icon name="phone" /></span><div><b>Call us</b><a href={telHref(biz.phone)} className="go">{biz.phone}</a><span>Sales, finance and workshop</span></div></div>
-<div className="cblock wa"><span className="ic"><Icon name="chat" /></span><div><b>WhatsApp</b><a href={waHref(biz.whatsapp)} className="go">{biz.phone}</a><span>Send photos of your part-ex</span></div></div>
-<div className="cblock"><span className="ic"><Icon name="mail" /></span><div><b>Email</b><a href={`mailto:${biz.email}`} className="go">{biz.email}</a><span>We reply in opening hours</span></div></div>
-<div className="cblock"><span className="ic"><Icon name="pin" /></span><div><b>Showroom</b><a href={mapUrl} className="go" target="_blank" rel="noopener">{addrMain}</a><span>{addrRest}</span></div></div>
+<div className="cblock"><span className="ic"><Icon name="phone" /></span><div><b>{copy.bCallUs}</b><a href={telHref(biz.phone)} className="go">{biz.phone}</a><span>{copy.spanSalesFinanceAndWorkshop}</span></div></div>
+<div className="cblock wa"><span className="ic"><Icon name="chat" /></span><div><b>{copy.bWhatsApp}</b><a href={waHref(biz.whatsapp)} className="go">{biz.phone}</a><span>{copy.spanSendPhotosOfYourPartEx}</span></div></div>
+<div className="cblock"><span className="ic"><Icon name="mail" /></span><div><b>{copy.bEmail}</b><a href={`mailto:${biz.email}`} className="go">{biz.email}</a><span>{copy.spanWeReplyInOpeningHours}</span></div></div>
+<div className="cblock"><span className="ic"><Icon name="pin" /></span><div><b>{copy.bShowroom}</b><a href={mapUrl} className="go" target="_blank" rel="noopener">{addrMain}</a><span>{addrRest}</span></div></div>
 </div>
 </div>
 </section>
@@ -59,15 +61,15 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   className="formcard"
   success={
     <>
-      <h2>Send us an enquiry</h2>
+      <h2>{copy.enquiryHeading}</h2>
       <div className="success mt2">
         <Icon name="check" />
-        Thanks. Your enquiry is in. We will be in touch during opening hours.
+        {copy.enquiryThanks}
       </div>
     </>
   }
 >
-<div className="fh"><div><h2>Send us an enquiry</h2><p className="muted" style={{ marginTop: '8px' }}>Tell us what you need and when suits you. We will confirm by text or email.</p></div><span className="rt"><Icon name="clock" />Replies in opening hours</span></div>
+<div className="fh"><div><h2>{copy.enquiryHeading}</h2><p className="muted" style={{ marginTop: '8px' }}>{copy.enquiryIntro}</p></div><span className="rt"><Icon name="clock" />{copy.enquiryReplyTime}</span></div>
 <div className="fbody form mt2">
 <div><span className="qlbl">What is it about?</span>
 <div className="radios etype">
@@ -84,14 +86,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <div className="frow"><div className="fl"><label htmlFor="cd">Preferred date</label><input id="cd" type="date" /></div><div className="fl"><label htmlFor="ctm">Preferred time</label><div className="sel"><select id="ctm"><option>Morning (9:00 to 12:00)</option><option>Afternoon (12:00 to 15:00)</option><option>Late afternoon (15:00 to 17:30)</option><option>Saturday (9:00 to 16:00)</option></select><Icon name="down" /></div></div></div>
 <div className="fl"><label htmlFor="msg">Message</label><textarea id="msg" placeholder="e.g. I would like to view the MT-07 on Saturday morning."></textarea></div>
 <label className="chk"><input type="checkbox" defaultChecked /><span>Text me updates about this enquiry. We never share your details. See our <Link href="/legal/privacy">privacy policy</Link>.</span></label>
-<button className="btn btn-red" type="submit">Send enquiry <Icon name="right" /></button>
+<button className="btn btn-red" type="submit">{copy.enquirySubmit} <Icon name="right" /></button>
 </div>
 </LeadForm>
 <div className="side stick">
 <div className="hours">
-<h3>Opening hours</h3>
-<dl>{biz.hours.map(([day, time]) => <div key={day} style={{ display: "contents" }}><dt>{day}</dt><dd>{time}</dd></div>)}<dt>Bank holidays</dt><dd>Call ahead</dd></dl>
-<p>Viewings by appointment basis only, so the bike is ready when you arrive.</p>
+<h3>{copy.h3OpeningHours}</h3>
+<dl>{biz.hours.map(([day, time]) => <div key={day} style={{ display: "contents" }}><dt>{day}</dt><dd>{time}</dd></div>)}<dt>{copy.dtBankHolidays}</dt><dd>{copy.ddCallAhead}</dd></dl>
+<p>{copy.pViewingsByAppointmentBasisOnlySoTheBikeIs}</p>
 </div>
 <div className="mapbox" id="map">
 <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -111,8 +113,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <text x="210" y="242" fontFamily="Arial" fontSize="12" fill="#8a8a84">Station Road</text>
 </svg>
 <span className="mpin" aria-hidden="true"></span>
-<span className="pinlab"><Icon name="pin" />GearUp Motorcycles</span>
-<div className="mfoot"><span><b>{addrMain}</b><small>{addrRest}</small></span><a href={mapUrl} className="btn btn-ink" target="_blank" rel="noopener">Get directions</a></div>
+<span className="pinlab"><Icon name="pin" />{copy.spanGearUpMotorcycles}</span>
+<div className="mfoot"><span><b>{addrMain}</b><small>{addrRest}</small></span><a href={mapUrl} className="btn btn-ink" target="_blank" rel="noopener">{copy.aGetDirections}</a></div>
 </div>
 </div>
 </div>
@@ -120,17 +122,17 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 </section>
 <section className="sec">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Can&apos;t make it in?</span><h2 className="disp">Buy from <em>anywhere</em> in the UK</h2><p>Most of our customers never visit. Here is how they do it.</p></div></div>
+<div className="sh"><div><span className="tag">{copy.spanCanTMakeItIn}</span><h2 className="disp">{copy.h2BuyFrom}{" "}<em>{copy.emAnywhere}</em>{" "}{copy.h2InTheUK}</h2><p>{copy.pMostOfOurCustomersNeverVisitHereIsHow}</p></div></div>
 <div className="alt">
-<div className="icard"><div className="ic red"><Icon name="play" /></div><h3>Video walkaround</h3><p>Every bike has a filmed walkaround. Want a closer look? Book a live video call and we will start it up for you.</p><Link href="/used-bikes" className="lnk mt1">Watch the videos <Icon name="right" /></Link></div>
-<div className="icard"><div className="ic"><Icon name="lock" /></div><h3>Reserve for £99</h3><p>Pay the deposit online and the bike comes off sale. The £99 comes off the price.</p><Link href="/faq#buying" className="lnk mt1">How reserving works <Icon name="right" /></Link></div>
-<div className="icard"><div className="ic"><Icon name="truck" /></div><h3>Delivered to your door</h3><p>Nationwide delivery priced per mile from our showroom. Call or message us for a price.</p><a href="#enquiry" className="lnk mt1">Ask for a delivery price <Icon name="right" /></a></div>
+<div className="icard"><div className="ic red"><Icon name="play" /></div><h3>{copy.h3VideoWalkaround}</h3><p>{copy.pEveryBikeHasAFilmedWalkaroundWantACloser}</p><Link href="/used-bikes" className="lnk mt1">{copy.LinkWatchTheVideos}{" "}<Icon name="right" /></Link></div>
+<div className="icard"><div className="ic"><Icon name="lock" /></div><h3>{copy.h3ReserveFor99}</h3><p>{copy.pPayTheDepositOnlineAndTheBikeComesOff}</p><Link href="/faq#buying" className="lnk mt1">{copy.LinkHowReservingWorks}{" "}<Icon name="right" /></Link></div>
+<div className="icard"><div className="ic"><Icon name="truck" /></div><h3>{copy.h3DeliveredToYourDoor}</h3><p>{copy.pNationwideDeliveryPricedPerMileFromOurShowroomCall}</p><a href="#enquiry" className="lnk mt1">{copy.aAskForADeliveryPrice}{" "}<Icon name="right" /></a></div>
 </div>
 </div>
 </section>
 <section className="sec paper">
 <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,.8fr) minmax(0,1.2fr)', gap: '50px' }} id="faqgrid">
-<div><span className="sh"><span className="tag">FAQs</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>Before you <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>get in touch</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>Quick answers to what people ask us most.</p><Link href="/faq" className="btn btn-ink mt2">All FAQs <Icon name="right" /></Link></div>
+<div><span className="sh"><span className="tag">{copy.spanFAQs}</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>{copy.h2BeforeYou}{" "}<em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.emGetInTouch}</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>{copy.pQuickAnswersToWhatPeopleAskUsMost}</p><Link href="/faq" className="btn btn-ink mt2">{copy.LinkAllFAQs}{" "}<Icon name="right" /></Link></div>
 <FaqList section="contact" openFirst />
 </div>
 </section>

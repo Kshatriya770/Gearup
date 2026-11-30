@@ -38,8 +38,12 @@ test('valuation handoff preserves registration and comma-separated mileage for t
   assert.equal(sell.searchParams.get('registration'), 'AB12 CDE');
   assert.equal(sell.searchParams.get('mileage'), '8500');
   assert.equal(new URL(valuationHref('/part-exchange', '', '0'), 'https://gearup.test').searchParams.get('mileage'), '0');
-  assert.deepEqual(valuationPrefill({ registration: ['yt20 ocs', 'ignore'], mileage: '-50' }), { registration: 'YT20 OCS', mileage: '' });
+  assert.deepEqual(valuationPrefill({ registration: ['yt20 ocs', 'ignore'], mileage: '-50' }), { registration: 'YT20 OCS', mileage: '', condition: '' });
   assert.equal(valuationPrefill({ mileage: '999999999' }).mileage, '');
+  const partExchange = new URL(valuationHref('/part-exchange', 'YT20 OCS', '8,500', 'Needs work'), 'https://gearup.test');
+  assert.equal(partExchange.hash, '#details');
+  assert.equal(valuationPrefill(Object.fromEntries(partExchange.searchParams)).condition, 'Needs work');
+  assert.equal(valuationPrefill({ condition: '<script>unrecognised</script>' }).condition, '');
 });
 
 test('sign-in return paths cannot leave the site or loop back to sign-in', () => {

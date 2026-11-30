@@ -17,6 +17,7 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function InsurancePage({ searchParams }: { searchParams: Promise<{ bike?: string | string[] }> }) {
   const content = await getServiceContent("insurance");
+  const { copy } = content;
   const [bikes, query] = await Promise.all([getPublicBikes(), searchParams]);
   return (
     <div className="pg-insurance" style={{ display: 'contents' }}>
@@ -26,19 +27,19 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 <div className="wrap">
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Insurance</span></div>
-<h1 className="disp">Bike insurance <em>enquiries</em></h1>
+<h1 className="disp">{copy.heroHeading} <em>{copy.heroAccent}</em></h1>
 <p className="lede">{content.intro}</p>
 {content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
-<div className="ctas"><a href="#quote" className="btn btn-red">Make an enquiry <Icon name="right" /></a><Link href="/contact" className="btn btn-ghost">Ask our team</Link></div>
+<div className="ctas"><a href="#quote" className="btn btn-red">{copy.enquiryButton} <Icon name="right" /></a><Link href="/contact" className="btn btn-ghost">{copy.teamButton}</Link></div>
 </div>
-<div className="pbox"><b>2 min</b><small>to send an enquiry. We will follow up during opening hours.</small></div>
+<div className="pbox"><b>{copy.enquiryTime}</b><small>{copy.enquiryTimeCaption}</small></div>
 </div>
 </section>
 <section className="sec" id="quote">
 <div className="wrap">
 <div className="split">
 <div>
-<div className="sh"><div><span className="tag">Make an enquiry</span><h2 className="disp">Tell us about <em>you &amp; the bike</em></h2><p>Our team can help with the details of your GearUp bike. This form sends an enquiry to GearUp; it does not compare quotes, arrange cover or send your information to an insurer.</p></div></div>
+<div className="sh"><div><span className="tag">{copy.enquiryTag}</span><h2 className="disp">{copy.enquiryHeading} <em>{copy.enquiryAccent}</em></h2><p>Our team can help with the details of your GearUp bike. This form sends an enquiry to GearUp; it does not compare quotes, arrange cover or send your information to an insurer.</p></div></div>
 <LeadForm
   type="insurance"
   className="formcard"
@@ -56,14 +57,14 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 <div className="frow"><div className="fl"><label htmlFor="ipc">Postcode where the bike is kept</label><input id="ipc" required placeholder="e.g. M1 1AA" style={{ textTransform: 'uppercase' }} /></div><div className="fl sel"><label htmlFor="icov">Cover</label><select id="icov"><option>Fully comprehensive</option><option>Third party, fire &amp; theft</option><option>Third party only</option></select><Icon name="down" /></div></div>
 <div className="frow"><div className="fl"><label htmlFor="iem">Email</label><input id="iem" required type="email" placeholder="you@example.com" /></div><div className="fl"><label htmlFor="imb">Mobile</label><input id="imb" required placeholder="07..." /></div></div>
 <label className="chk"><input type="checkbox" name="insuranceContactConsent" required />I agree to GearUp contacting me about this enquiry. See our <Link href="/legal/privacy">privacy notice</Link>.</label>
-<button className="btn btn-red" type="submit">Request insurance help <Icon name="right" /></button>
+<button className="btn btn-red" type="submit">{copy.submitButton} <Icon name="right" /></button>
 </div>
 </LeadForm>
 </div>
 <aside className="stick">
 <div className="summary">
-<h3 className="disp" style={{ fontSize: '30px' }}>Before you collect</h3>
-<ul className="clist mt1" style={{ color: '#e2e2e6' }}><li><Icon name="check" />Ask us for your bike’s registration and details</li><li><Icon name="check" />Confirm cover with your chosen insurer</li><li><Icon name="check" />Discuss the collection date with our team</li><li><Icon name="check" />Send a question without requesting a policy</li></ul>
+<h3 className="disp" style={{ fontSize: '30px' }}>{copy.collectionHeading}</h3>
+<ul className="clist mt1" style={{ color: '#e2e2e6' }}><li><Icon name="check" />{copy.bikeDetailsTip}</li><li><Icon name="check" />{copy.insurerTip}</li><li><Icon name="check" />{copy.collectionDateTip}</li><li><Icon name="check" />{copy.enquiryTip}</li></ul>
 <p className="note">Online insurance comparison is not connected. Submitting this enquiry does not provide insurance cover.</p>
 </div>
 </aside>
@@ -72,7 +73,7 @@ export default async function InsurancePage({ searchParams }: { searchParams: Pr
 </section>
 <section className="sec paper">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Good to know</span><h2 className="disp">Insurance <em>FAQs</em></h2></div></div>
+<div className="sh"><div><span className="tag">{copy.faqTag}</span><h2 className="disp">{copy.faqHeading} <em>{copy.faqAccent}</em></h2></div></div>
 <FaqList section="insurance" openFirst />
 </div>
 </section>

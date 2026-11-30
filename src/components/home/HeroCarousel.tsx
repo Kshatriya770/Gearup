@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** photo: a normal bike photo (not a cut-out), shown as a framed card. */
-export type HeroSlide = { href: string; image: string; name: string; kicker: string; price?: string; monthly?: string; photo?: boolean };
+export type HeroSlide = { href: string; image: string; name: string; kicker: string; price?: string; monthly?: string; photo?: boolean; warrantyMonths?: number };
 
 /** Home hero: bike cut-outs that rotate every 2s, pause on hover, and stop for reduced-motion users. */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
@@ -14,6 +14,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const stop = useCallback(() => window.clearInterval(timer.current), []);
   const start = useCallback(() => {
     stop();
+    if (slides.length < 2) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     timer.current = window.setInterval(() => setCur((c) => (c + 1) % slides.length), 2000);
   }, [slides.length, stop]);
@@ -41,14 +42,14 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
           </span>
         </Link>
       ))}
-      <div className="sticker">
-        <b>3</b>
+      {!!slides[cur]?.warrantyMonths && <div className="sticker">
+        <b>{slides[cur].warrantyMonths}</b>
         <i>
           Months free
           <br />
           warranty
         </i>
-      </div>
+      </div>}
       <div className="hdots">
         {slides.map((s, i) => (
           <button

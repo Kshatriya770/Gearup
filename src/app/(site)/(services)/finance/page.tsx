@@ -1,6 +1,6 @@
 import { getServiceContent } from '@/server/services/cms';
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/server/services/cms';
+import { getBusiness, pageMetadata } from '@/server/services/cms';
 import { getPublicBikes } from '@/server/services/bikes';
 import { gbp, monthlyPayment } from '@/lib/format';
 import { FaqList } from '@/components/cms/FaqList';
@@ -19,7 +19,8 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ bike?: string | string[] }> }) {
-  const content = await getServiceContent("finance");
+  const [content, biz] = await Promise.all([getServiceContent("finance"), getBusiness()]);
+  const { copy } = content;
   const [bikes, query] = await Promise.all([getPublicBikes(), searchParams]);
   const available = bikes.filter((bike) => bike.status === 'available');
   const cheapest = bikes.length ? Math.min(...bikes.map((b) => b.price)) : 0;
@@ -32,12 +33,12 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 <div className="wrap">
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Finance</span></div>
-<h1 className="disp">Motorbike <em>finance</em></h1>
+<h1 className="disp">{copy.heroHeading} <em>{copy.heroAccent}</em></h1>
 <p className="lede">{content.intro}</p>
 {content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ctas">
-<a href="#apply" className="btn btn-red">Check my eligibility <Icon name="right" /></a>
-<a href="#calc" className="btn btn-ghost">Work out my payments</a>
+<a href="#apply" className="btn btn-red">{copy.eligibilityButton} <Icon name="right" /></a>
+<a href="#calc" className="btn btn-ghost">{copy.calculatorButton}</a>
 </div>
 </div>
 <div className="pbox"><b>19.9%</b><small>APR representative.{cheapest > 0 && ` Bikes from ${gbp(cheapest)}, or about ${gbp(Math.round(monthlyPayment(cheapest, 48)))} a month.`} Finance subject to status and affordability.</small></div>
@@ -45,80 +46,76 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 </section>
 <section className="sec">
 <div className="wrap">
-<div className="sh"><div><span className="tag">How it works</span><h2 className="disp">HP or PCP? <em>Plain English.</em></h2><p>Two ways to pay monthly. Both are fixed-rate loans secured on the bike. The difference is what happens at the end.</p></div><a href="#faq" className="lnk">Finance questions <Icon name="right" /></a></div>
+<div className="sh"><div><span className="tag">{copy.comparisonTag}</span><h2 className="disp">{copy.comparisonHeading} <em>{copy.comparisonAccent}</em></h2><p>{copy.comparisonIntro}</p></div><a href="#faq" className="lnk">{copy.questionsLink} <Icon name="right" /></a></div>
 <div className="hpcp">
 <article className="icard red">
-<span className="tagx">Most popular</span>
-<h3 className="mt1">Hire purchase <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>(HP)</em></h3>
-<p>Pay a deposit, then fixed monthly payments. After the last payment the bike is yours. Simple.</p>
+<span className="tagx">{copy.hpBadge}</span>
+<h3 className="mt1">{copy.hpTitle} <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.hpAbbreviation}</em></h3>
+<p>{copy.hpIntro}</p>
 <ul className="clist">
-<li><Icon name="check" />Fixed payments that never change</li>
-<li><Icon name="check" />No mileage limit</li>
-<li><Icon name="check" />You own the bike at the end</li>
-<li><Icon name="check" />Your part-exchange can be the deposit</li>
+<li><Icon name="check" />{copy.hpPayments}</li>
+<li><Icon name="check" />{copy.hpMileage}</li>
+<li><Icon name="check" />{copy.hpOwnership}</li>
+<li><Icon name="check" />{copy.hpDeposit}</li>
 </ul>
-<p className="for"><b>Best for:</b> riders who want to keep the bike and pay it off in full.</p>
+<p className="for"><b>{copy.hpAudienceLabel}</b> {copy.hpAudience}</p>
 </article>
 <article className="icard ink">
-<span className="tagx">Ask about it</span>
-<h3 className="mt1">Personal contract purchase <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>(PCP)</em></h3>
-<p>Lower monthly payments, with a larger final payment at the end. Then choose: pay it and keep the bike, hand it back, or trade it in.</p>
+<span className="tagx">{copy.pcpBadge}</span>
+<h3 className="mt1">{copy.pcpTitle} <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.pcpAbbreviation}</em></h3>
+<p>{copy.pcpIntro}</p>
 <ul className="clist">
-<li><Icon name="check" />Lower monthly cost than HP</li>
-<li><Icon name="check" />Three choices at the end</li>
-<li><Icon name="check" />Agreed annual mileage applies</li>
-<li><Icon name="check" />Not available on every bike</li>
+<li><Icon name="check" />{copy.pcpPayments}</li>
+<li><Icon name="check" />{copy.pcpOptions}</li>
+<li><Icon name="check" />{copy.pcpMileage}</li>
+<li><Icon name="check" />{copy.pcpAvailability}</li>
 </ul>
-<p className="for"><b>Best for:</b> riders who like to change bikes every few years. Ask us if PCP is available on the bike you want.</p>
+<p className="for"><b>{copy.pcpAudienceLabel}</b> {copy.pcpAudience}</p>
 </article>
 </div>
 <ol className="how mt3">
-<li><span className="ic"><Icon name="search" /></span><h4><small>Step 01</small>Pick a bike</h4><p>Find your bike and see its monthly price on every stock card.</p></li>
-<li><span className="ic"><Icon name="doc" /></span><h4><small>Step 02</small>Check eligibility</h4><p>Fill in the form below. It takes about five minutes.</p></li>
-<li><span className="ic"><Icon name="phone" /></span><h4><small>Step 03</small>Get your answer</h4><p>We come back to you with your options. No pressure to go ahead.</p></li>
-<li><span className="ic"><Icon name="key" /></span><h4><small>Step 04</small>Sign and ride</h4><p>Sign online, then collect your bike or have it delivered.</p></li>
+<li><span className="ic"><Icon name="search" /></span><h4><small>Step 01</small>{copy.chooseBikeTitle}</h4><p>{copy.chooseBikeDetails}</p></li>
+<li><span className="ic"><Icon name="doc" /></span><h4><small>Step 02</small>{copy.eligibilityStepTitle}</h4><p>{copy.eligibilityStepDetails}</p></li>
+<li><span className="ic"><Icon name="phone" /></span><h4><small>Step 03</small>{copy.decisionTitle}</h4><p>{copy.decisionDetails}</p></li>
+<li><span className="ic"><Icon name="key" /></span><h4><small>Step 04</small>{copy.signTitle}</h4><p>{copy.signDetails}</p></li>
 </ol>
 </div>
 </section>
 <section className="sec dark" id="calc">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Finance calculator</span><h2 className="disp">What will it <em>cost a month?</em></h2><p>Move the sliders. Figures are a guide based on HP at 19.9% APR representative. Your actual rate depends on your circumstances.</p></div></div>
+<div className="sh"><div><span className="tag">{copy.calculatorTag}</span><h2 className="disp">{copy.calculatorHeading} <em>{copy.calculatorAccent}</em></h2><p>Move the sliders. Figures are a guide based on HP at 19.9% APR representative. Your actual rate depends on your circumstances.</p></div></div>
 <div className="fx-calc">
 <div>
 <FinanceCalculator />
 <p className="rep">Calculator figures are for illustration only and are not an offer of credit. Finance subject to status and affordability. Over 18s and UK residents only.</p>
 </div>
 <div className="fx-side">
-<div className="icard dk"><div className="ic red"><Icon name="tag" /></div><h3>Part-ex as your deposit</h3><p>Got a bike to trade in? Its value can go straight towards your deposit and bring the monthly figure down.</p><Link href="/part-exchange" className="lnk mt1" style={{ color: '#fff' }}>Value my bike <Icon name="right" /></Link></div>
-<div className="icard dk"><div className="ic"><Icon name="search" /></div><h3>Shop by monthly budget</h3><p>Every bike on our site shows a monthly figure, so you can shop by what you want to pay.</p>
+<div className="icard dk"><div className="ic red"><Icon name="tag" /></div><h3>{copy.depositCardTitle}</h3><p>{copy.depositCardDetails}</p><Link href="/part-exchange" className="lnk mt1" style={{ color: '#fff' }}>{copy.valuationLink} <Icon name="right" /></Link></div>
+<div className="icard dk"><div className="ic"><Icon name="search" /></div><h3>{copy.budgetCardTitle}</h3><p>{copy.budgetCardDetails}</p>
 <ul className="clist">{[100, 150, 200].map((budget) => { const count = available.filter((bike) => monthlyPayment(bike.price, 48) <= budget).length; return <li key={budget}><Icon name="check" />Up to £{budget} a month: {count} {count === 1 ? 'bike' : 'bikes'}</li>; })}</ul>
-<Link href="/used-bikes" className="lnk mt2" style={{ color: '#fff' }}>Browse bikes <Icon name="right" /></Link></div>
+<Link href="/used-bikes" className="lnk mt2" style={{ color: '#fff' }}>{copy.stockLink} <Icon name="right" /></Link></div>
 </div>
 </div>
 </div>
 </section>
 <section className="sec paper" id="apply">
 <div className="wrap">
-<div className="sh"><div><span className="tag">Apply online</span><h2 className="disp">Check your <em>eligibility</em></h2><p>Tell us a little about you. We will look at the options available and come back to you, usually the same working day.</p></div></div>
+<div className="sh"><div><span className="tag">{copy.applicationTag}</span><h2 className="disp">{copy.applicationHeading} <em>{copy.applicationAccent}</em></h2><p>{copy.applicationIntro}</p></div></div>
 <div className="split">
 <LeadForm
   type="finance"
   className="formcard"
   success={
     <>
-      <h2>Thanks. We have your details.</h2>
+      <h2>{copy.confirmationHeading}</h2>
       <div className="success mt2">
-        <Icon name="check" />
-        Application received. Our finance team will be in touch, usually the same working day.
-      </div>
-      <Link href="/used-bikes" className="btn btn-ink mt2">
-        Keep browsing bikes
-      </Link>
+        <Icon name="check" />{copy.confirmationMessage}</div>
+      <Link href="/used-bikes" className="btn btn-ink mt2">{copy.confirmationLink}</Link>
     </>
   }
 >
-<h2>Finance application</h2>
-<p>All fields are required unless marked optional.</p>
+<h2>{copy.applicationFormHeading}</h2>
+<p>{copy.requiredFieldsNote}</p>
 <div className="softnote mt2"><Icon name="info" /><span><b>Checking your eligibility</b> uses a soft search where the lender offers one, which is not visible to other lenders. A full credit check is only made if you choose to go ahead with an application. We will tell you before that happens.</span></div>
 <div className="fsec"><h3><span>01</span>The bike</h3>
 <div className="frow mt2">
@@ -158,28 +155,28 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 <label className="chk"><input type="checkbox" name="financeSearch" required />I agree that GearUp and its lending partners may check my eligibility using a soft search, and I understand a full credit check will only be made if I choose to apply.</label>
 <label className="chk"><input type="checkbox" name="privacyAcknowledged" required /><span>I have read the <Link href="/legal/privacy" style={{ textDecoration: 'underline' }}>privacy notice</Link> and understand how my details will be used.</span></label>
 <label className="chk"><input type="checkbox" />Send me offers and new stock by email or text (optional).</label>
-<button className="btn btn-red" type="submit">Check my eligibility <Icon name="right" /></button>
+<button className="btn btn-red" type="submit">{copy.submitButton} <Icon name="right" /></button>
 <div className="secure"><Icon name="lock" />Your details are encrypted and sent securely.</div>
 </div>
 </div>
 </LeadForm>
 <aside className="stick">
 <div className="elig">
-<h3>Can I <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>apply?</em></h3>
-<p style={{ color: '#b9b9c0', marginTop: '8px', fontSize: '15px' }}>You can check your eligibility if you:</p>
+<h3>{copy.eligibilityCardHeading} <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.eligibilityCardAccent}</em></h3>
+<p style={{ color: '#b9b9c0', marginTop: '8px', fontSize: '15px' }}>{copy.eligibilityCardIntro}</p>
 <ul className="clist">
-<li><Icon name="check" />Are 18 or over</li>
-<li><Icon name="check" />Live in the UK with 3 years of address history</li>
-<li><Icon name="check" />Have a UK bank account</li>
-<li><Icon name="check" />Have a regular income from work, self-employment or a pension</li>
-<li><Icon name="check" />Hold the right licence for the bike, or are working towards it</li>
+<li><Icon name="check" />{copy.ageRequirement}</li>
+<li><Icon name="check" />{copy.residencyRequirement}</li>
+<li><Icon name="check" />{copy.bankRequirement}</li>
+<li><Icon name="check" />{copy.incomeRequirement}</li>
+<li><Icon name="check" />{copy.licenceRequirement}</li>
 </ul>
-<div className="need"><b>Have these to hand</b>
-<ul><li><Icon name="doc" />Driving licence</li><li><Icon name="home" />Address for the last 3 years</li><li><Icon name="card" />Bank details and income</li></ul>
+<div className="need"><b>{copy.documentsHeading}</b>
+<ul><li><Icon name="doc" />{copy.licenceDocument}</li><li><Icon name="home" />{copy.addressDocument}</li><li><Icon name="card" />{copy.bankDocument}</li></ul>
 </div>
 </div>
-<div className="icard mt1"><div className="h4" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span style={{ color: 'var(--red)' }} className="icwrap"><Icon name="info" /></span>Poor credit history?</div><p style={{ fontSize: '15px' }}>Talk to us anyway. We will look at the options available to you. Finance is subject to status and affordability.</p></div>
-<div className="icard mt1"><div className="h4" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span style={{ color: 'var(--red)' }} className="icwrap"><Icon name="phone" /></span>Rather talk it through?</div><p style={{ fontSize: '15px' }}>Call or WhatsApp the showroom and we will fill it in with you.</p><Link href="/contact" className="lnk mt1">Contact us <Icon name="right" /></Link></div>
+<div className="icard mt1"><div className="h4" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span style={{ color: 'var(--red)' }} className="icwrap"><Icon name="info" /></span>{copy.creditHistoryHeading}</div><p style={{ fontSize: '15px' }}>{copy.creditHistoryDetails}</p></div>
+<div className="icard mt1"><div className="h4" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span style={{ color: 'var(--red)' }} className="icwrap"><Icon name="phone" /></span>{copy.phoneSupportHeading}</div><p style={{ fontSize: '15px' }}>{copy.phoneSupportDetails}</p><Link href="/contact" className="lnk mt1">{copy.contactLink} <Icon name="right" /></Link></div>
 </aside>
 </div>
 </div>
@@ -187,7 +184,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 <section className="sec">
 <div className="wrap repx">
 <div>
-<div className="sh" style={{ marginBottom: '24px' }}><div><span className="tag">Representative example</span><h2 className="disp">The <em>numbers</em></h2><p>Hire purchase on a 2018 Triumph Street Triple RS, £0 deposit, over 48 months.</p></div></div>
+<div className="sh" style={{ marginBottom: '24px' }}><div><span className="tag">{copy.exampleTag}</span><h2 className="disp">{copy.exampleHeading} <em>{copy.exampleAccent}</em></h2><p>Hire purchase on a 2018 Triumph Street Triple RS, £0 deposit, over 48 months.</p></div></div>
 <div style={{ overflowX: 'auto' }}><table className="ptable">
 <thead><tr><th>Item</th><th style={{ textAlign: 'right' }}>Amount</th></tr></thead>
 <tbody>
@@ -206,20 +203,20 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 <div>
 <div className="notice" style={{ marginTop: '6px' }}><Icon name="info" /><span>Finance is subject to status and affordability. Applicants must be 18 or over and UK residents. Terms and conditions apply. Rates offered depend on your circumstances and may differ from the representative example.</span></div>
 <div className="prose" style={{ marginTop: '10px' }}>
-<p>GearUp Motorcycles acts as a credit broker, not a lender. We work with a panel of lenders to find finance that suits you. We may receive a commission from the lender, which does not change the amount you pay.</p>
-<p style={{ color: 'var(--mut)', fontSize: '15px' }}>Registered company and FCA firm reference details: <b>[to be added]</b>.</p>
+<p>{copy.brokerDisclosure}</p>
+{biz.legalLine && <p style={{ color: 'var(--mut)', fontSize: '15px' }}>{biz.legalLine}</p>}
 </div>
 <div className="icard mt2" style={{ background: 'var(--paper)', borderColor: 'var(--paper)' }}>
-<h3 style={{ marginTop: 0 }}>Ready when you are</h3>
-<p>Found the bike? Reserve it for £99 now and sort finance before you collect.</p>
-<div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}><Link href="/used-bikes" className="btn btn-red">Browse bikes</Link><Link href="/faq#buying" className="btn btn-ink">How reserving works</Link></div>
+<h3 style={{ marginTop: 0 }}>{copy.reservationTitle}</h3>
+<p>{copy.reservationDetails}</p>
+<div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}><Link href="/used-bikes" className="btn btn-red">{copy.reservationStockLink}</Link><Link href="/faq#buying" className="btn btn-ink">{copy.reservationHelpLink}</Link></div>
 </div>
 </div>
 </div>
 </section>
 <section className="sec paper" id="faq">
 <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,.8fr) minmax(0,1.2fr)', gap: '50px' }} id="faqgrid">
-<div><span className="sh"><span className="tag">Finance FAQs</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>Finance, <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>answered</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>Anything not covered here, call or WhatsApp us and we will talk you through it.</p><Link href="/faq" className="btn btn-ink mt2">All FAQs <Icon name="right" /></Link></div>
+<div><span className="sh"><span className="tag">{copy.faqTag}</span></span><h2 className="disp" style={{ fontSize: '64px', marginTop: '12px' }}>{copy.faqHeading} <em style={{ fontStyle: 'normal', color: 'var(--red)' }}>{copy.faqAccent}</em></h2><p className="muted" style={{ marginTop: '12px', fontSize: '17px' }}>{copy.faqIntro}</p><Link href="/faq" className="btn btn-ink mt2">{copy.faqLink} <Icon name="right" /></Link></div>
 <FaqList section="finance" openFirst />
 </div>
 </section>

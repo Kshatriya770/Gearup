@@ -16,12 +16,18 @@ Print Bike produces the printable sheet and QR code. Use the browser Print/Save 
 Existing public photos remain accessible. New stock, document, product, promo, cutout and hero uploads use authenticated signed uploads into separate public Supabase media buckets:
 
 - `gearup-media-images`: 8 MiB maximum stored file, JPEG/PNG/WebP.
-- `gearup-media-videos`: 50 MiB maximum stored file, MP4/MOV/WebM.
+- `gearup-media-videos` accepts MP4, MOV and WebM. The staff form reads the bucket limit and supports up to 500 MiB. The verified project and bucket limits on 30 November 2026 were both 50 MiB.
 - `gearup-enquiries`: private customer valuation photos. Never make this bucket public.
 
 `node --import tsx scripts/setup-staff-media.ts` checks configuration. Add `--apply` to create missing buckets with the prescribed restrictions. It does not change private enquiry storage. A service role key stays on the server. Browser uploads receive a signed URL for one random object path.
 
-The current project has a 50 MiB global file limit. The original 500 MB video promise is not satisfied by this account. Use a YouTube link for larger videos; a plan/provider change requires a separate decision. Document clean-up is local image processing with a preview, not an external AI service.
+Video files upload in signed 6 MiB chunks directly from the browser. Keep the tab open while it retries an interrupted transfer. Staff can paste a YouTube or Vimeo link for a larger recording.
+
+To enable 500 MiB (524,288,000 bytes), the account owner must first confirm their Supabase plan supports it and set the project's global file size limit to at least 524,288,000 bytes. Free projects have a 50 MiB ceiling. Supabase Pro starts at US$25 per organization per month. [Storage limits](https://supabase.com/docs/guides/storage/uploads/file-limits) · [Pricing](https://supabase.com/pricing)
+
+Run `node --import tsx scripts/setup-staff-media.ts --large-videos` to check readiness, then add `--apply` to enable the larger video bucket. The command verifies the global cap before writing. It checks the image bucket and retains its 8 MiB limit. After the change, reopen the stock editor to pick up the new limit. The setup token requires `storage_config_read` for the readiness check and belongs in the setup environment only.
+
+Document clean-up uses local image processing with a preview.
 
 ## Accessories
 
@@ -31,11 +37,19 @@ Routine database seeds no longer insert demo stock automatically or overwrite pr
 
 ## Service content and menus
 
-Use **Website → Services** to edit the introductions and additional plain-text details for Finance, Insurance, Part exchange, Sell your bike, Workshop, Delivery, Warranty and About. Workshop also has nine price fields: leave a field blank to show an enquiry link, or enter a confirmed price. Saving refreshes the matching public page. Fixed headings, form labels and existing layout paragraphs are still maintained in code; this is not an unrestricted page builder.
+Use **Website → Services** to edit headings, section descriptions, call-to-action labels, lists, introductions and additional details for Finance, Insurance, Part exchange, Sell your bike, Workshop, Delivery, Warranty and About. Choose a page, expand the relevant section, then save. Workshop also has nine price fields: leave a field blank to show an enquiry link, or enter a confirmed price. Saving refreshes the matching public page. About and Sell your bike reviews now come from **Website → Reviews**, not separate sample quotations. Delivery's three questions are edited in Services; the FAQ hub has its own managed FAQ records.
+
+Use **Website → Page content** for Home, Motorbikes, Contact, the FAQ hub, the Blog landing page, Accessories and the Legal hub. This includes home valuation panels, stock promotional text, buttons and policy summaries. Counts and prices come from current stock, while phone/email details use **Business details**. Individual article and policy bodies still use their existing dedicated editors. Required form fields, consent declarations, finance disclosures, filter values and calculations remain protected in code; these editors change content inside the existing design, not arbitrary HTML or page structure.
+
+Both page editors reject a save if another editor has changed that page since it was opened. Copy your changes, reload and reapply them to the current version. Blank, omitted or overlong content is rejected. Use a field's **Use default** button and save to remove its override. No existing stored service introduction or confirmed rate is overwritten by this release.
 
 Use **Website → Navigation** to edit labels, order and visibility separately for the desktop menu, mobile menu and two footer columns. Destinations stay limited to existing routes. At least one link per menu must remain visible. The separate Legal & Policies footer link stays available.
 
 Insurance forms collect an enquiry for GearUp, with consent to contact and no claim of automatic insurer sharing. Stock-interest requests enter the CRM for staff review; they do not promise automatic matching or silently opt customers into general marketing.
+
+## Recently viewed bikes
+
+The stock listing and bike pages can show up to six recently viewed bikes. The browser stores only slugs after the visitor accepts the updated optional-storage choice. Essential only leaves history off; choosing it later or using Clear history removes the stored list. Existing acceptance of the old analytics-only banner does not automatically enable this new preference. Prices and availability are resolved from current public stock, and the currently open bike is excluded. History is not sent to an analytics service. Cookie/privacy source drafts describe this feature; their publication still requires the normal policy approval.
 
 ## Monitoring and backups
 

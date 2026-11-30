@@ -1,3 +1,4 @@
+import { getPageContent } from '@/server/services/page-content';
 /* eslint-disable @next/next/no-img-element -- images sized by the page CSS */
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/server/services/cms';
@@ -15,6 +16,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AccessoriesPage() {
+  const copy = await getPageContent('accessories');
   const { products, categories } = await loadShop();
   const shop: ShopProduct[] = products
     .filter((p) => p.variants.length > 0)
@@ -31,12 +33,12 @@ export default async function AccessoriesPage() {
         <div className="slab" aria-hidden="true" />
         <div className="wrap">
           <div>
-            <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Accessories</span></div>
-            <h1 className="disp">Kit up <em>for the road</em></h1>
-            <p className="lede">Looking for riding gear or accessories? Browse our listed range, or ask the team about the kit you need for your bike.</p>
+            <div className="crumbs"><Link href="/">{copy.LinkHome}</Link><span className="s">/</span><span>{copy.spanAccessories}</span></div>
+            <h1 className="disp">{copy.h1KitUp}{" "}<em>{copy.emForTheRoad}</em></h1>
+            <p className="lede">{copy.pLookingForRidingGearOrAccessoriesBrowseOurListed}</p>
             <div className="ctas">
-              {shop.length ? <a href="#shop" className="btn btn-red">Browse accessories <Icon name="right" /></a> : <Link href="/contact" className="btn btn-red">Ask about accessories <Icon name="right" /></Link>}
-              <Link href="/basket" className="btn btn-ghost"><Icon name="bag" /> View basket</Link>
+              {shop.length ? <a href="#shop" className="btn btn-red">{copy.aBrowseAccessories}{" "}<Icon name="right" /></a> : <Link href="/contact" className="btn btn-red">{copy.LinkAskAboutAccessories}{" "}<Icon name="right" /></Link>}
+              <Link href="/basket" className="btn btn-ghost"><Icon name="bag" />{" "}{copy.LinkViewBasket}</Link>
             </div>
           </div>
           <div className="pimg">
@@ -49,17 +51,17 @@ export default async function AccessoriesPage() {
         <div className="wrap">
           {shop.length ? <ShopGrid products={shop} categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} /> : (
             <div className="notice prose">
-              <h2>Ask us about current availability</h2>
-              <p>There are no accessories listed for online purchase at the moment. Contact us with the item and size you need, and we can confirm availability and a price before you order.</p>
-              <Link href="/contact" className="btn btn-red">Contact the team <Icon name="right" /></Link>
+              <h2>{copy.h2AskUsAboutCurrentAvailability}</h2>
+              <p>{copy.pThereAreNoAccessoriesListedForOnlinePurchaseAt}</p>
+              <Link href="/contact" className="btn btn-red">{copy.LinkContactTheTeam}{" "}<Icon name="right" /></Link>
             </div>
           )}
         </div>
       </section>
       <section className="sec dark">
         <div className="wrap sh">
-          <div><span className="tag">Kit for your bike</span><h2 className="disp">Find the right <em>riding gear.</em></h2><p>Tell us what you ride and what you are looking for. We will discuss sizes, suitability and the options available.</p></div>
-          <Link href="/contact" className="btn btn-white">Make an enquiry <Icon name="right" /></Link>
+          <div><span className="tag">{copy.spanKitForYourBike}</span><h2 className="disp">{copy.h2FindTheRight}{" "}<em>{copy.emRidingGear}</em></h2><p>{copy.pTellUsWhatYouRideAndWhatYouAre}</p></div>
+          <Link href="/contact" className="btn btn-white">{copy.LinkMakeAnEnquiry}{" "}<Icon name="right" /></Link>
         </div>
       </section>
     </>
