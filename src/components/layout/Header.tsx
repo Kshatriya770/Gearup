@@ -74,7 +74,7 @@ export async function Header({ business }: { business?: Business } = {}) {
             {navigation.main.filter(item => item.visible).map((item) => (
               <NavLink key={item.href} href={item.href}>
                 {item.icon && <Icon name={item.icon} />}
-                {item.label}
+                <span className="nav-label">{item.label}</span>
               </NavLink>
             ))}
             <Link href="/used-bikes" className="cta">

@@ -126,12 +126,13 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hd-act .call svg{color:var(--red);width:26px;height:26px}
 .hd-act .call b{display:block;color:#fff;font-size:18px;font-family:var(--narrow);letter-spacing:.03em}
 .nav2{background:var(--char);border-top:1px solid #1f1f23;position:sticky;top:0;z-index:40}
-.nav2 .wrap{display:flex;flex-wrap:wrap;align-items:stretch;min-height:52px}
-.nav2 a{display:flex;min-height:52px;align-items:center;white-space:nowrap;padding:0 15px;font-family:var(--narrow);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#e7e7ea;border-bottom:3px solid transparent}
+.nav2 .wrap{display:flex;align-items:stretch;min-height:52px}
+.nav2 a{display:flex;min-width:0;min-height:52px;align-items:center;padding:0 15px;font-family:var(--narrow);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#e7e7ea;border-bottom:3px solid transparent}
+.nav2 .nav-label{min-width:0;overflow-wrap:anywhere}
 .nav2 a:hover{color:#fff;border-bottom-color:var(--red)}
 .nav2 a.on{color:#fff;border-bottom-color:var(--red)}
 .nav2 .sp{margin-left:auto}
-.nav2 a.cta{background:var(--red);color:#fff;border:0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);padding:0 22px 0 28px}
+.nav2 a.cta{flex:none;white-space:nowrap;background:var(--red);color:#fff;border:0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);padding:0 22px 0 28px}
 .burger{display:none;background:none;border:0;color:#fff;margin-left:auto;cursor:pointer}
 .burger svg{width:30px;height:30px}
 
@@ -1016,7 +1017,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#fff;borde
 .hd-act .bsk{position:relative}
 .hd-act .bsk i{position:absolute;top:-6px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .hd-act a svg{transition:transform .2s var(--ease)}.hd-act a:hover svg{transform:translateY(-2px)}
-.nav2 a{gap:7px;padding:0 11px;transition:color .15s,border-color .15s,background .15s}
+.nav2 a{gap:7px;padding:0 9px;transition:color .15s,border-color .15s,background .15s}
 .nav2 a.cta{margin-left:auto;gap:8px}.nav2 a.cta:hover{background:var(--red2,#c40f15)}
 .nav2 a svg.i{width:18px;height:18px;color:var(--red);transition:transform .25s var(--ease)}
 .nav2 a:hover{background:var(--char2)}
