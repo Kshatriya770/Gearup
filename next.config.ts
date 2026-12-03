@@ -15,6 +15,8 @@ const legacyPages: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
+  // Emails attach the logo from disk, so serverless functions must ship it.
+  outputFileTracingIncludes: { '/**': ['./public/assets/images/logo/gearup-logo-email.png'] },
   async redirects() {
     return [
       ...Object.entries(legacyPages).map(([page, destination]) => ({

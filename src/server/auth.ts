@@ -7,7 +7,8 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Role } from '@/generated/prisma/client';
 import { db } from './db';
-import { renderEmail, sendEmail } from './services/email';
+import { buildPasswordResetEmail, buildVerificationEmail } from '@/lib/email-templates';
+import { getEmailBrand, sendEmail } from './services/email';
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: 'postgresql' }),
@@ -15,19 +16,17 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     sendResetPassword: async ({ user, url }) => {
-      const mail = renderEmail({
-        heading: 'Reset your password',
-        paragraphs: [`Hi ${user.name.split(' ')[0]}, use the button below to choose a new password. The link works for one hour.`, "If you didn't ask for this, you can ignore this email."],
-        cta: { label: 'Choose a new password', href: url },
-      });
-      await sendEmail({ to: user.email, subject: 'Reset your GearUp password', ...mail });
+      const brand = await getEmailBrand();
+      const mail = buildPasswordResetEmail({ name: user.name, url }, { brand });
+      await sendEmail({ to: user.email, ...mail, replyTo: brand.email });
     },
   },
   emailVerification: {
     sendOnSignUp: false,
     sendVerificationEmail: async ({ user, url }) => {
-      const mail = renderEmail({ heading: 'Verify your email', paragraphs: ['Confirm this email address to access your existing GearUp customer records.'], cta: { label: 'Verify email', href: url } });
-      const result = await sendEmail({ to: user.email, subject: 'Verify your GearUp email', ...mail });
+      const brand = await getEmailBrand();
+      const mail = buildVerificationEmail({ name: user.name, url }, { brand });
+      const result = await sendEmail({ to: user.email, ...mail, replyTo: brand.email });
       if (!result.sent) throw new Error('Verification email could not be sent. Please try again later.');
     },
   },

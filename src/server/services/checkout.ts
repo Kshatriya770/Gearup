@@ -7,7 +7,8 @@ import { PRODUCTS_TAG } from './shop';
 import type { Fulfilment } from '@/generated/prisma/client';
 import { db } from '../db';
 import { BIKES_TAG } from './bikes';
-import { renderEmail, sendEmail } from './email';
+import { buildOrderEmail } from '@/lib/email-templates';
+import { getEmailBrand, sendEmail } from './email';
 import { getSetting, quoteKit } from './pricing';
 
 /**
@@ -169,33 +170,20 @@ export async function markOrderPaid(orderId: string, payment: { amount: number; 
   revalidateTag(BIKES_TAG, { expire: 0 });
   revalidateTag(PRODUCTS_TAG, { expire: 0 });
 
-  // Emails (skipped until Resend is set up)
-  const bikeName = order.bike ? `${order.bike.year} ${order.bike.make} ${order.bike.model}` : null;
-  const rows: [string, string][] = [
-    ['Order', order.reference],
-    ...(bikeName ? ([['Bike', bikeName], ['Deposit paid', gbp(order.depositAmount)], ['Balance due', gbp(order.balanceDue)]] as [string, string][]) : []),
-    ...order.items.map((i) => [`${i.quantity} × ${i.name}`, gbp(i.unitPrice * i.quantity)] as [string, string]),
-    ...(order.discountTotal ? ([[`Discount ${order.discountCode}`, `−${gbp(order.discountTotal)}`]] as [string, string][]) : []),
-    ['Paid today', gbp(payment.amount)],
-    ['How you get it', order.fulfilment === 'delivery' ? `Delivery${order.deliveryPostcode ? ` to ${order.deliveryPostcode}` : ''}` : 'Collect from the showroom'],
-  ];
-  const customerMail = renderEmail({
-    heading: review ? 'Your payment needs review' : bikeName ? 'Your bike is reserved' : 'Thanks for your order',
-    paragraphs: review ? ['We received your payment, but availability or the amount needs to be checked. Your order is not confirmed yet. Our team will contact you to resolve this or arrange a refund.'] : bikeName
-      ? [`Thanks ${order.customer.firstName}. The ${bikeName} is off sale and reserved for you.`, 'We will text you within the hour to arrange the next steps.']
-      : [`Thanks ${order.customer.firstName}. We are getting your kit ready and will let you know when it’s on its way.`],
-    rows,
-    cta: { label: bikeName ? 'View my reservation' : 'View my order', href: `${siteUrl()}${bikeName ? '/account' : '/account/orders'}` },
-  });
-  const staffMail = renderEmail({
-    heading: review ? `Payment review required: ${order.reference}` : bikeName ? `Reserved: ${bikeName}` : `New kit order ${order.reference}`,
-    paragraphs: [`${order.customer.firstName} ${order.customer.lastName ?? ''} paid ${gbp(payment.amount)}.`],
-    rows: [...rows, ['Customer', [order.customer.email, order.customer.phone].filter(Boolean).join(' · ')]],
-    cta: { label: 'Open in admin', href: `${siteUrl()}/admin/sales/${order.id}` },
-  });
+  const brand = await getEmailBrand();
+  const data = {
+    ...order,
+    firstName: order.customer.firstName,
+    lastName: order.customer.lastName,
+    email: order.customer.email,
+    phone: order.customer.phone,
+    bikeName: order.bike ? `${order.bike.year} ${order.bike.make} ${order.bike.model}` : null,
+    review,
+    receiptUrl: payment.receiptUrl,
+  };
   await Promise.allSettled([
-    order.customer.email ? sendEmail({ to: order.customer.email, subject: `GearUp order ${order.reference}`, ...customerMail }) : null,
-    sendEmail({ to: process.env.STAFF_NOTIFY_EMAIL ?? 'sales@gearupmotorcycles.co.uk', subject: `${review ? 'Payment review required' : bikeName ? 'Bike reserved' : 'Kit order'}: ${order.reference}`, ...staffMail }),
+    order.customer.email ? sendEmail({ to: order.customer.email, ...buildOrderEmail(data, 'customer', { brand }), replyTo: brand.email }) : null,
+    sendEmail({ to: process.env.STAFF_NOTIFY_EMAIL?.trim() || brand.email, ...buildOrderEmail(data, 'staff', { brand }), replyTo: order.customer.email || brand.email }),
   ]);
   return order;
 }

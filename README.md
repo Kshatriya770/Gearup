@@ -130,6 +130,26 @@ Reservation deposits need `STRIPE_SECRET_KEY` and a verified webhook at
 return the same unavailable response for every address until email is configured.
 Do not treat a successful build as confirmation that payment or email delivery works.
 
+Transactional emails share the GearUp templates in `src/lib/email-templates.ts`:
+account verification/reset, all nine enquiry types (customer and staff), and
+reservation/accessories/payment-review notifications. Contact details come from
+the business CMS and links use `NEXT_PUBLIC_SITE_URL`. The actual logo is attached
+as an inline PNG so it does not depend on an external image URL. Finance and
+insurance application details stay in the CRM; those emails contain a receipt
+or a staff link rather than the full submission.
+
+Run `npm run email:preview` to create a standalone HTML gallery, individual HTML
+files and text versions in `../reports/gearup-email-designs-2026-12-02/`. This uses
+fictional data and does not create accounts, enquiries, orders or payments.
+To send the 30 numbered examples to one explicitly chosen address, run
+`npm run email:preview -- --send --to YOUR_EMAIL`. It reads `RESEND_API_KEY` from
+`.env.local` and uses the verified sender `sales@gearupmotorcycles.co.uk` without
+changing `MAIL_FROM` or other production configuration. Saved message IDs and
+idempotency keys prevent duplicate sends when resuming the same preview batch.
+Check delivery again with `npm run email:preview -- --status --to YOUR_EMAIL`.
+The gallery has desktop, mobile and plain-text views; the sending script reports
+Resend events, which do not prove a message appeared in the inbox rather than spam.
+
 Legal pages remain drafts until the business and partner information is supplied
 and reviewed. An insurance partner link requires the client's approved partner
 details. Neither a database token nor a Vercel deployment token provides these.

@@ -1,33 +1,11 @@
 import 'server-only';
 import type { LeadType } from '@/generated/prisma/client';
 import { db } from '../db';
-import { renderEmail, sendEmail } from './email';
+import { buildLeadEmail, emailLeadLabels } from '@/lib/email-templates';
+import { getEmailBrand, sendEmail } from './email';
 import type { StoredLeadPhoto } from './lead-photos';
 
-export const leadTypeLabels: Record<LeadType, string> = {
-  enquiry: 'General enquiry',
-  viewing: 'Viewing request',
-  finance: 'Finance application',
-  part_exchange: 'Part-exchange valuation',
-  sell_bike: 'Sell your bike',
-  insurance: 'Insurance enquiry',
-  stock_alert: 'Stock interest',
-  newsletter: 'Newsletter',
-  workshop: 'Workshop booking',
-};
-
-/** What the customer is told in the confirmation email. */
-const confirmCopy: Record<LeadType, string> = {
-  enquiry: 'Thanks for getting in touch. One of the team will reply within a few working hours.',
-  viewing: 'Thanks, we have your viewing request. We will call or message you to confirm the time.',
-  finance: 'Thanks, we have your finance details. We will pass them to our finance partner and come back to you with options.',
-  part_exchange: 'Thanks, we have your bike details. We will come back with a valuation, usually within 24 hours.',
-  sell_bike: 'Thanks, we have your bike details. We will come back with a cash offer, usually within 24 hours.',
-  insurance: 'Thanks, your enquiry has been saved for the GearUp team. We can help with bike details; insurance quotes and cover need to be arranged directly with your insurer.',
-  stock_alert: 'We have recorded the kind of bike you are looking for. Our team can review your request and contact you about suitable stock.',
-  newsletter: 'Thanks for signing up. We will send you new arrivals and offers. You can unsubscribe at any time.',
-  workshop: 'Thanks, we have your workshop booking request. We will confirm the date and time with you shortly.',
-};
+export const leadTypeLabels: Record<LeadType, string> = emailLeadLabels;
 
 export type LeadInput = {
   type: LeadType;
@@ -94,35 +72,23 @@ export async function createLead(input: LeadInput) {
     },
   });
 
-  const label = leadTypeLabels[input.type];
-  const who = [customer.firstName, customer.lastName].filter(Boolean).join(' ');
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://gearup-umber.vercel.app';
-  const rows: [string, string][] = [
-    ['Name', who],
-    ...(customer.email ? ([['Email', customer.email]] as [string, string][]) : []),
-    ...(customer.phone ? ([['Phone', customer.phone]] as [string, string][]) : []),
-    ...(bike ? ([['Bike', `${bike.year} ${bike.make} ${bike.model}`]] as [string, string][]) : []),
-    ...(input.photos?.length ? ([['Photos', `${input.photos.length} attached — open the CRM to view them`]] as [string, string][]) : []),
-    ...Object.entries(input.fields).filter(([, v]) => v),
-  ];
-
-  const staffTo = process.env.STAFF_NOTIFY_EMAIL ?? 'sales@gearupmotorcycles.co.uk';
-  const staff = renderEmail({
-    heading: `New ${label.toLowerCase()}`,
-    paragraphs: [`${who} sent a ${label.toLowerCase()} from ${input.sourcePage ?? 'the website'}.`],
-    rows,
-    cta: { label: 'Open in the CRM', href: `${site}/admin/leads/${lead.id}` },
-  });
+  const brand = await getEmailBrand();
+  const data = {
+    type: input.type,
+    id: lead.id,
+    name: [customer.firstName, customer.lastName].filter(Boolean).join(' '),
+    email: customer.email,
+    phone: customer.phone,
+    bike: bike ? `${bike.year} ${bike.make} ${bike.model}` : null,
+    fields: input.fields,
+    photoCount: input.photos?.length,
+  };
+  const staffTo = process.env.STAFF_NOTIFY_EMAIL?.trim() || brand.email;
   const jobs: Promise<unknown>[] = [
-    sendEmail({ to: staffTo, subject: `New ${label.toLowerCase()}: ${who}`, ...staff, replyTo: customer.email ?? undefined }),
+    sendEmail({ to: staffTo, ...buildLeadEmail(data, 'staff', { brand }), replyTo: customer.email || brand.email }),
   ];
   if (customer.email) {
-    const mail = renderEmail({
-      heading: `Thanks, ${customer.firstName}`,
-      paragraphs: [confirmCopy[input.type], 'If anything is urgent, call us on 0744 072 1478 or WhatsApp us.'],
-      rows: Object.entries(input.fields).filter(([, v]) => v).slice(0, 12),
-    });
-    jobs.push(sendEmail({ to: customer.email, subject: `GearUp Motorcycles: ${label} received`, ...mail }));
+    jobs.push(sendEmail({ to: customer.email, ...buildLeadEmail(data, 'customer', { brand }), replyTo: brand.email }));
   }
   await Promise.allSettled(jobs);
 
