@@ -327,3 +327,18 @@ label.adm-btn{cursor:pointer}
 .adm-copy-section summary{cursor:pointer;font-weight:600}
 .adm-copy-section .adm-field{margin-top:12px}
 .adm-copy-default{justify-self:start;border:0;background:none;color:#a20a15;font:inherit;font-size:12px;padding:4px 0;text-decoration:underline;cursor:pointer}
+
+/* Publish to: per-bike channel switches */
+.adm-pub{display:grid;gap:2px;margin-top:12px}
+.adm-pub-row{display:grid;grid-template-columns:auto 130px 1fr;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid var(--a-line);cursor:pointer}
+.adm-pub-row:last-child{border-bottom:0}
+.adm-pub-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:999px;background:#cfcec8;position:relative;cursor:pointer;transition:background .15s;margin:0;flex:none}
+.adm-pub-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.adm-pub-row input[type=checkbox]:checked{background:var(--a-red)}
+.adm-pub-row input[type=checkbox]:checked::after{transform:translateX(18px)}
+.adm-pub-row input[type=checkbox]:focus-visible{outline:2px solid var(--a-blue);outline-offset:2px}
+.adm-pub-name{font-weight:700;font-size:15px}
+.adm-pub-note{color:var(--a-mut);font-size:13px;line-height:1.4}
+.adm-pub-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#f1efe8;color:var(--a-amber);margin-right:6px}
+.adm-pub-tag.on{background:#e6f5ec;color:var(--a-green)}
+@media (max-width:640px){.adm-pub-row{grid-template-columns:auto 1fr}.adm-pub-note{grid-column:1/-1}}

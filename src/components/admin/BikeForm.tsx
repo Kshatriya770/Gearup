@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { saveBike, type FormResult } from '@/app/admin/(panel)/stock/bike-actions';
+import { connectedChannels, publishChannels } from '@/lib/publish-channels';
 
 export type BikeFormValues = {
   id?: string;
@@ -34,6 +35,7 @@ export type BikeFormValues = {
   status?: string;
   visible?: boolean;
   featured?: boolean;
+  publishChannels?: string[];
   freeWarrantyMonths?: number;
   freeWarrantyValuePounds?: number | null;
   showWarrantyBadge?: boolean;
@@ -279,9 +281,6 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
         <div className="adm-checks">
           <label>
-            <input type="checkbox" name="visible" defaultChecked={v.visible ?? true} /> Show on website
-          </label>
-          <label>
             <input type="checkbox" name="featured" defaultChecked={v.featured ?? false} /> Featured on home page
           </label>
           <label>
@@ -290,6 +289,40 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
           <label>
             <input type="checkbox" name="showA2Badge" defaultChecked={v.showA2Badge ?? false} /> Show &quot;A2 compatible&quot; flag
           </label>
+        </div>
+      </section>
+
+      <section className="adm-card adm-sec">
+        <h2>Publish to</h2>
+        <p className="adm-muted">Choose where this bike goes when it&apos;s published. Each channel can be switched on or off for this bike.</p>
+        <div className="adm-pub">
+          <label className="adm-pub-row">
+            <input type="checkbox" role="switch" name="visible" defaultChecked={v.visible ?? true} />
+            <span className="adm-pub-name">Website</span>
+            <span className="adm-pub-note">
+              <span className="adm-pub-tag on">Connected</span> Shown on the website when the status is Available or Reserved.
+            </span>
+          </label>
+          {publishChannels.map((c) => {
+            const connected = connectedChannels.has(c.id);
+            return (
+              <label key={c.id} className="adm-pub-row">
+                <input type="checkbox" role="switch" name="publishChannels" value={c.id} defaultChecked={v.publishChannels?.includes(c.id) ?? false} />
+                <span className="adm-pub-name">{c.label}</span>
+                <span className="adm-pub-note">
+                  {connected ? (
+                    <>
+                      <span className="adm-pub-tag on">Connected</span> Posted automatically when the bike is published.
+                    </>
+                  ) : (
+                    <>
+                      <span className="adm-pub-tag">Not connected yet</span> If switched on, this bike is posted automatically once {c.needs} is connected.
+                    </>
+                  )}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </section>
 

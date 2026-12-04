@@ -70,6 +70,7 @@ export default async function EditBikePage({ params, searchParams }: { params: P
     status: bike.status,
     visible: bike.visible,
     featured: bike.featured,
+    publishChannels: bike.publishChannels,
     freeWarrantyMonths: bike.freeWarrantyMonths,
     freeWarrantyValuePounds: bike.freeWarrantyValue ? bike.freeWarrantyValue / 100 : null,
     showWarrantyBadge: bike.showWarrantyBadge,
@@ -109,7 +110,7 @@ export default async function EditBikePage({ params, searchParams }: { params: P
                 </a>
               </>
             ) : (
-              'Not on the website. Set status to Available and tick "Show on website" to publish.'
+              'Not on the website. Set status to Available and switch on Website under "Publish to".'
             )}
           </p>
         </div>

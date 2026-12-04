@@ -8,6 +8,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { requireStaff } from '@/server/auth';
 import { db } from '@/server/db';
 import { BIKES_TAG } from '@/server/services/bikes';
+import { cleanPublishChannels } from '@/lib/publish-channels';
 import { acquisitionSchema, bikeFormSchema, costSchema, parseHistory, parseSpec, soldSchema } from '@/server/validation/bike';
 
 export type FormResult = { ok: true; message?: string } | { ok: false; error: string; fields?: Record<string, string> } | null;
@@ -78,6 +79,7 @@ export async function saveBike(_prev: FormResult, form: FormData): Promise<FormR
     wasPrice: d.wasPricePounds ? d.wasPricePounds * 100 : null,
     visible: d.visible,
     featured: d.featured,
+    publishChannels: cleanPublishChannels(form.getAll('publishChannels')),
     freeWarrantyMonths: d.freeWarrantyMonths,
     freeWarrantyValue: d.freeWarrantyValuePounds ? d.freeWarrantyValuePounds * 100 : null,
     showWarrantyBadge: d.showWarrantyBadge,
@@ -127,7 +129,7 @@ export async function saveBike(_prev: FormResult, form: FormData): Promise<FormR
     db.bikeHistoryEntry.deleteMany({ where: { bikeId: id } }),
     db.bikeHistoryEntry.createMany({ data: history.map((h, i) => ({ ...h, bikeId: id, sortOrder: i })) }),
   ]);
-  await audit(user.id, 'bike.update', id, { status: d.status, price: data.price, showroomLocation: data.showroomLocation, deliveryAvailable: data.deliveryAvailable });
+  await audit(user.id, 'bike.update', id, { status: d.status, price: data.price, showroomLocation: data.showroomLocation, deliveryAvailable: data.deliveryAvailable, visible: data.visible, publishChannels: data.publishChannels });
   updateTag(BIKES_TAG);
   return { ok: true, message: d.status === 'available' && d.visible ? 'Saved. Live on the website.' : 'Saved.' };
 }

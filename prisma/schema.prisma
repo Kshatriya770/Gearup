@@ -225,6 +225,9 @@ model Bike {
   status   BikeStatus @default(draft)
   visible  Boolean    @default(true) // show on website when available/reserved
   featured Boolean    @default(false)
+  // other places to publish this bike (Rahim, 3 Dec): instagram, facebook, autotrader, ebay.
+  // The website itself is `visible`. Each channel posts once its account is connected.
+  publishChannels String[] @default([])
 
   // identity (registration comes from the DMS / DVLA lookup)
   registration String?
