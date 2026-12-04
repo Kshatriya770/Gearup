@@ -10,6 +10,8 @@ import { getUser } from '@/server/auth';
 import { getPublicBike } from '@/server/services/bikes';
 import { customerForUser } from '@/server/services/customers';
 import { getSetting } from '@/server/services/pricing';
+import { onlinePaymentsOn } from '@/server/services/checkout';
+import { OfflineReserve } from '@/components/checkout/OfflineReserve';
 
 export const metadata: Metadata = {
   title: 'Reserve your bike',
@@ -67,6 +69,8 @@ export default async function ReservePage({ params }: { params: Promise<{ slug: 
               See other bikes <Icon name="right" />
             </Link>
           </div>
+        ) : !onlinePaymentsOn ? (
+          <OfflineReserve bikeSlug={slug} bikeName={name} deposit={deposit} />
         ) : !user ? (
           <div className="split">
             <div className="formcard">

@@ -4,12 +4,15 @@ import { redirect } from 'next/navigation';
 import { CheckoutForm } from '@/components/checkout/CheckoutForm';
 import { getUser } from '@/server/auth';
 import { customerForUser } from '@/server/services/customers';
+import { onlinePaymentsOn } from '@/server/services/checkout';
+import { OfflineReserve } from '@/components/checkout/OfflineReserve';
 
 export const metadata: Metadata = { title: 'Checkout', robots: { index: false } };
 
 /** Kit-only checkout (bike reservations go through the bike's reserve page). */
 export default async function CheckoutPage() {
   const user = await getUser();
+  if (!onlinePaymentsOn) return <section className="sec" style={{ paddingTop: 30 }}><div className="wrap"><h1 className="disp" style={{ fontSize: 64, marginBottom: 22 }}>Check<span style={{ color: 'var(--red)' }}>out</span></h1><OfflineReserve deposit={0} /></div></section>;
   if (!user) redirect(`/login?next=${encodeURIComponent('/checkout')}`);
   const c = await customerForUser(user);
   return (

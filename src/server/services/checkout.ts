@@ -19,6 +19,8 @@ import { getSetting, quoteKit } from './pricing';
 
 export const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 export const testPaymentsAllowed = !stripe && !process.env.VERCEL && process.env.ALLOW_TEST_PAYMENTS === '1';
+/** Card payments can be taken online. Until Stripe is connected, reservations are made by phone, WhatsApp or request. */
+export const onlinePaymentsOn = Boolean(stripe) || testPaymentsAllowed;
 
 const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 const gbp = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
