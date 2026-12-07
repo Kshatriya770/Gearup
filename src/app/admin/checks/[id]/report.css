@@ -1,0 +1,76 @@
+/* GearUp history check report (A4). White paper with a black header and red accents, so it prints well. */
+.hc-wrap { --hc-red: #e1141b; --hc-ink: #0b0b0d; --hc-mut: #5f5f68; --hc-line: #e4e4e8; --hc-soft: #f5f5f7; --hc-green: #1f8a4c;
+  min-height: 100vh; background: #2b2b31; padding: 24px 16px 48px; font-family: var(--sans, "Archivo", Arial, sans-serif) }
+.hc-wrap .ptools { max-width: 210mm; margin: 0 auto 14px; display: flex; gap: 16px; align-items: center; justify-content: space-between; font-size: 14px }
+.hc-wrap .ptools a { color: #e6e6ea; text-decoration: none }
+.hc-wrap .ptools-print { height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #e1141b; color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+
+.hc { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; color: var(--hc-ink); box-sizing: border-box; padding: 0 0 10mm;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .4); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 3.5mm; line-height: 1.4 }
+.hc * { box-sizing: border-box }
+.hc-sample { background: #fbf0de; color: #8a5a00; text-align: center; font-weight: 700; font-size: 3.2mm; letter-spacing: .06em; text-transform: uppercase; padding: 2mm }
+
+.hc-top { background: var(--hc-ink); display: flex; justify-content: space-between; align-items: center; padding: 7mm 12mm; border-bottom: 1.4mm solid var(--hc-red) }
+.hc-logo { height: 13mm; width: auto }
+.hc-contact { text-align: right; display: grid; color: #fff }
+.hc-contact b { font-family: var(--disp, "Anton", Impact, sans-serif); font-weight: 400; font-size: 7mm; line-height: 1; letter-spacing: .02em }
+.hc-contact span { color: #a9a9b2; font-size: 3.2mm; margin-top: 1mm }
+
+.hc-title { display: flex; justify-content: space-between; align-items: center; gap: 8mm; padding: 8mm 12mm 5mm }
+.hc-title small { color: var(--hc-red); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 3.2mm }
+.hc-title h1 { font-family: var(--disp, "Anton", Impact, sans-serif); font-weight: 400; text-transform: uppercase; font-size: 10mm; line-height: 1; margin: 1.5mm 0 2mm }
+.hc-title p { color: var(--hc-mut); font-size: 3.2mm; margin: 0 }
+.hc-plate { flex: none; background: #f8c500; border: .6mm solid var(--hc-ink); border-radius: 1.6mm; padding: 2mm 5mm; font-family: "Arial Narrow", Arial, sans-serif;
+  font-weight: 800; font-size: 8mm; letter-spacing: .06em; line-height: 1 }
+
+.hc-verdict { margin: 0 12mm; display: flex; align-items: center; gap: 5mm; padding: 5mm 6mm; border-radius: 2.5mm; color: #fff }
+.hc-verdict.is-clear { background: var(--hc-ink) }
+.hc-verdict.is-warn { background: var(--hc-red) }
+.hc-verdict-icon { flex: none; width: 12mm; height: 12mm; border-radius: 50%; display: grid; place-items: center; font-size: 7mm; font-weight: 800; background: #fff }
+.is-clear .hc-verdict-icon { color: var(--hc-green) }
+.is-warn .hc-verdict-icon { color: var(--hc-red) }
+.hc-verdict h2 { font-family: var(--disp, "Anton", Impact, sans-serif); font-weight: 400; text-transform: uppercase; font-size: 7mm; line-height: 1; margin: 0 0 1.5mm }
+.hc-verdict p { margin: 0; font-size: 3.4mm; opacity: .9 }
+
+.hc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; padding: 6mm 12mm 2mm }
+.hc-item { display: flex; align-items: flex-start; gap: 3mm; padding: 3mm; border: .3mm solid var(--hc-line); border-radius: 2mm; break-inside: avoid }
+.hc-item div { display: grid; flex: 1; gap: .5mm }
+.hc-item b { font-size: 3.6mm }
+.hc-item span:not(.hc-dot) { color: var(--hc-mut); font-size: 3mm }
+.hc-item em { font-style: normal; font-size: 2.6mm; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--hc-mut) }
+.hc-dot { flex: none; width: 6mm; height: 6mm; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 3.4mm; color: #fff; background: var(--hc-mut) }
+.hc-item.s-clear .hc-dot { background: var(--hc-green) }
+.hc-item.s-warn { border-color: var(--hc-red); background: #fff4f4 }
+.hc-item.s-warn .hc-dot { background: var(--hc-red) }
+.hc-item.s-warn em { color: var(--hc-red) }
+.hc-item.s-info .hc-dot { background: var(--hc-ink) }
+
+.hc-block { margin: 5mm 12mm 0; break-inside: avoid }
+.hc-block h3 { font-family: var(--disp, "Anton", Impact, sans-serif); font-weight: 400; text-transform: uppercase; font-size: 5mm; margin: 0 0 2mm; padding-bottom: 1.5mm; border-bottom: .6mm solid var(--hc-ink) }
+.hc-block.s-warn h3 { color: var(--hc-red); border-color: var(--hc-red) }
+.hc-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; margin: 0 }
+.hc-dl div { display: flex; justify-content: space-between; gap: 4mm; padding: 1.6mm 0; border-bottom: .3mm solid var(--hc-line) }
+.hc-dl dt { color: var(--hc-mut) }
+.hc-dl dd { margin: 0; font-weight: 600; text-align: right }
+.hc-record { background: var(--hc-soft); border-radius: 2mm; padding: 1mm 3mm; margin-bottom: 2mm }
+
+.hc-end { break-inside: avoid }
+.hc-foot { margin: 7mm 12mm 0; padding-top: 3mm; border-top: .3mm solid var(--hc-line); color: var(--hc-mut); font-size: 2.8mm }
+.hc-foot p { margin: 0 0 1.5mm }
+.hc-foot b { color: var(--hc-ink) }
+
+@media print {
+  @page { size: A4; margin: 10mm 0 }
+  @page :first { margin-top: 0 }
+  .hc-wrap { background: none; padding: 0; min-height: 0 }
+  .hc-wrap .ptools { display: none }
+  .hc { box-shadow: none; margin: 0; min-height: 0 }
+  .hc-top { padding: 5mm 12mm }
+  .hc-title { padding: 6mm 12mm 4mm }
+  .hc-grid { padding: 5mm 12mm 1mm; gap: 2mm }
+  .hc-item { padding: 2.4mm 3mm }
+  .hc-block { margin-top: 4mm }
+  .hc-dl div { padding: 1.3mm 0 }
+  .hc-foot { margin-top: 5mm }
+  body { margin: 0 }
+}

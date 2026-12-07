@@ -342,3 +342,9 @@ label.adm-btn{cursor:pointer}
 .adm-pub-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#f1efe8;color:var(--a-amber);margin-right:6px}
 .adm-pub-tag.on{background:#e6f5ec;color:var(--a-green)}
 @media (max-width:640px){.adm-pub-row{grid-template-columns:auto 1fr}.adm-pub-note{grid-column:1/-1}}
+
+/* history check panel (One Auto, 7 Dec) */
+.adm-checks .adm-btn{margin-top:4px}
+.adm-checklist{list-style:none;display:grid;gap:8px;margin-top:14px;padding:0}
+.adm-checklist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;padding-top:8px;border-top:1px solid var(--a-line)}
+.adm-checklist li a{margin-left:auto}

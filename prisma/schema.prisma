@@ -301,6 +301,7 @@ model Bike {
   leads       Lead[]
   orders      Order[]
   savedBy     SavedBike[]
+  checks      VehicleCheck[]
 
   @@index([status, visible])
   @@index([make])
@@ -639,4 +640,23 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@map("audit_log")
+}
+
+/// Experian AutoCheck history checks run through One Auto API (Rahim, 7 Dec).
+/// The full response is kept so the GearUp report can be printed again at any time.
+model VehicleCheck {
+  id           String   @id @default(cuid())
+  bikeId       String?
+  bike         Bike?    @relation(fields: [bikeId], references: [id], onDelete: SetNull)
+  registration String
+  vin          String?
+  provider     String   @default("experian_autocheck")
+  live         Boolean // false = One Auto sandbox: dummy data, no charge
+  clear        Boolean // no finance, stolen, write-off, high-risk or scrapped records
+  result       Json
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  @@index([bikeId, createdAt])
+  @@map("vehicle_check")
 }

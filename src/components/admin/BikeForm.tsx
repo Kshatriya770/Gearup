@@ -99,11 +99,11 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
     lookupInFlight.current = normaliseReg(reg);
     lastAutoLookup.current = normaliseReg(reg);
     const run = ++lookupRun.current;
-    const names = ['registration', 'make', 'colour', 'year', 'engineCc', 'fuel', 'motExpiry'];
+    const names = ['registration', 'vin', 'make', 'model', 'variant', 'colour', 'year', 'engineCc', 'fuel', 'gearbox', 'owners', 'motExpiry'];
     const before = Object.fromEntries(names.map((name) => [name, (form.elements.namedItem(name) as HTMLInputElement).value]));
     setLookup({ busy: true });
     try {
-      const res = await fetch(`/api/admin/dvla?reg=${encodeURIComponent(reg)}`, { signal: AbortSignal.timeout(12000) });
+      const res = await fetch(`/api/admin/vehicle-lookup?reg=${encodeURIComponent(reg)}`, { signal: AbortSignal.timeout(12000) });
       const data = await res.json();
       if (run !== lookupRun.current) return;
       if (normaliseReg((form.elements.namedItem('registration') as HTMLInputElement).value) !== normaliseReg(reg)) {
@@ -119,13 +119,32 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         if (el && el.value === before[name] && v != null && v !== '') el.value = String(v);
       };
       set('registration', data.registration);
+      set('vin', data.vin);
       set('make', data.make);
+      set('model', data.model);
+      set('variant', data.variant);
       set('colour', data.colour);
       set('year', data.year);
       set('engineCc', data.engineCc);
       set('fuel', data.fuel);
+      set('gearbox', data.gearbox);
+      set('owners', data.previousKeepers);
       set('motExpiry', data.motExpiry);
-      setLookup({ busy: false, msg: 'Registered details filled from DVLA. Check the model, mileage and gearbox separately. You can edit the details and add extras below.', ok: true });
+      // add spec lines whose label isn't in the box yet
+      const spec = form.elements.namedItem('specText') as HTMLTextAreaElement | null;
+      if (spec && Array.isArray(data.spec) && data.spec.length) {
+        const have = new Set(spec.value.split('\n').map((line) => line.split(':')[0].trim().toLowerCase()).filter(Boolean));
+        const extra = (data.spec as string[]).filter((line) => !have.has(line.split(':')[0].trim().toLowerCase()));
+        if (extra.length) spec.value = [spec.value.trim(), ...extra].filter(Boolean).join('\n');
+      }
+      const test = data.test ? ' (One Auto test mode: sample data, not this bike)' : '';
+      setLookup({
+        busy: false,
+        msg: data.source === 'oneauto'
+          ? `Details filled from One Auto${test}. Check them, add the mileage, and edit anything that's not right.`
+          : 'Registered details filled from DVLA. Check the model, mileage and gearbox separately. You can edit the details and add extras below.',
+        ok: true,
+      });
     } catch {
       if (run === lookupRun.current) setLookup({ busy: false, msg: 'The lookup could not connect. Try again, or enter the details manually.', ok: false });
     } finally {
@@ -148,7 +167,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
       <section className="adm-card adm-sec">
         <h2>Registration</h2>
         <div className="adm-grid">
-          <Field label="Registration" name="registration" error={err('registration')} hint="A new registration looks up make, registered colour, year, engine size, fuel and MOT expiry when the DVLA connection is enabled. All fields remain editable.">
+          <Field label="Registration" name="registration" error={err('registration')} hint="Looks up the make, model, variant, year, engine size, colour, fuel, gearbox, VIN, previous owners and specification (20p per lookup on One Auto). Check the details afterwards; everything stays editable.">
             <div className="adm-inline">
               <input id="registration" name="registration" defaultValue={v.registration ?? ''} className="adm-reg" placeholder="AB12 CDE" onBlur={(event) => { const reg = normaliseReg(event.currentTarget.value); if (/^[A-Z0-9]{2,8}$/.test(reg) && reg !== lastAutoLookup.current) void regLookup(); }} />
               <button type="button" className="adm-btn adm-btn-sm" onClick={regLookup} disabled={lookup.busy}>
