@@ -1,0 +1,148 @@
+/* DMS stock book and bike record (7 Dec): summary strip, filters, warnings, record header, progress and tabs. */
+.adm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+/* UK plate */
+.dms-plate { display: inline-block; background: #f8c500; color: #111; border: 1px solid #1a1a1a; border-radius: 4px; padding: 0 6px; font-family: "Arial Narrow", Arial, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: .05em; line-height: 18px; vertical-align: 1px }
+
+/* summary strip */
+.dms-summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #fff; border: 1px solid var(--a-line); border-radius: var(--a-r); box-shadow: var(--a-sh); margin-bottom: 16px }
+.dms-summary > * { padding: 14px 18px; border-left: 1px solid var(--a-line2); display: grid; gap: 2px; color: inherit; text-decoration: none; min-width: 0 }
+.dms-summary > :first-child { border-left: 0 }
+.dms-summary small { color: var(--a-mut); font-size: 12.5px; font-weight: 600 }
+.dms-summary b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
+.dms-summary em { font-style: normal; font-size: 11.5px; color: var(--a-amber) }
+.dms-summary .neg { color: var(--a-red) }
+.dms-summary a:hover { background: #fafafc }
+.dms-summary a.is-alert b { color: var(--a-red) }
+
+/* filter tabs + search */
+.dms-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px }
+.dms-views { display: flex; flex-wrap: wrap; gap: 6px }
+.dms-views a { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--a-line); background: #fff; color: var(--a-ink2); font-size: 13.5px; font-weight: 600; text-decoration: none }
+.dms-views a i { font-style: normal; font-size: 11.5px; color: var(--a-mut); background: var(--a-line2); border-radius: 999px; padding: 1px 7px }
+.dms-views a:hover { border-color: #cfcfd6 }
+.dms-views a.on { background: var(--a-ink); border-color: var(--a-ink); color: #fff }
+.dms-views a.on i { background: rgba(255, 255, 255, .16); color: #fff }
+.dms-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.dms-filters input[type=search], .dms-filters select { height: 36px; border: 1px solid var(--a-line); border-radius: var(--a-r-sm); padding: 0 10px; font: inherit; font-size: 14px; background: #fff }
+.dms-filters input[type=search] { width: 230px }
+.dms-filters .adm-btn { height: 36px }
+
+/* stock table */
+.dms-stock td { white-space: nowrap }
+.dms-stock td:first-child { white-space: normal }
+.dms-margin { display: inline-grid; justify-items: end; font-weight: 600; color: var(--a-green); font-variant-numeric: tabular-nums }
+.dms-margin small { font-weight: 500; font-size: 11.5px; color: var(--a-mut) }
+.dms-margin.neg { color: var(--a-red) }
+.dms-aged { color: var(--a-red); font-weight: 700 }
+.dms-channels { display: flex; gap: 4px; align-items: center }
+.dms-channels > * { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--a-line); color: #a3a3ac; font-size: 11.5px; font-weight: 700; background: #fff }
+.dms-channels label { cursor: pointer }
+.dms-channels input { margin: 0; width: 13px; height: 13px; accent-color: var(--a-green) }
+.dms-channels .on { color: var(--a-green); border-color: #bfe3cd; background: #effaf3 }
+.dms-channels .on.soon { color: var(--a-blue); border-color: #c9d8f5; background: #f1f5fd }
+.dms-warns { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px }
+.dms-warn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none }
+.dms-warn.alert { background: var(--a-red-soft); color: var(--a-red) }
+.dms-warn.warn { background: #fdf3e2; color: var(--a-amber) }
+.dms-warn.more { background: var(--a-line2); color: var(--a-mut) }
+.dms-ok { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--a-green) }
+.dms-ok::before { content: "✓"; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--a-green); color: #fff; font-size: 10px }
+
+/* bike record header */
+.dms-record { padding: 18px; margin-bottom: 16px; display: grid; gap: 16px }
+.dms-record-top { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start }
+.dms-record-img { width: 240px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--a-r-sm); background: var(--a-bg) }
+.dms-record-noimg { display: grid; place-items: center; border: 1px dashed #cfcfd6; color: var(--a-mut); font-weight: 600; font-size: 14px; text-decoration: none }
+.dms-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; border: 1px solid var(--a-line2); border-radius: var(--a-r-sm) }
+.dms-facts div { padding: 12px 14px; border-right: 1px solid var(--a-line2); border-bottom: 1px solid var(--a-line2); min-width: 0 }
+.dms-facts div:nth-child(4n) { border-right: 0 }
+.dms-facts div:nth-last-child(-n+4) { border-bottom: 0 }
+.dms-facts dt { font-size: 12px; font-weight: 600; color: var(--a-mut) }
+.dms-facts dd { margin: 3px 0 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.dms-facts dd.pos { color: var(--a-green) }
+.dms-facts dd.neg { color: var(--a-red) }
+.dms-facts dd.muted { color: var(--a-mut); font-weight: 500; font-size: 15px }
+
+.dms-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); counter-reset: s }
+.dms-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--a-mut); text-align: center }
+.dms-steps li > span[aria-hidden] { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #d6d6dc; background: #fff; color: #fff; font-size: 12px }
+.dms-steps li::before { content: ""; position: absolute; top: 11px; left: -50%; right: 50%; height: 2px; background: #e3e3e8 }
+.dms-steps li:first-child::before { display: none }
+.dms-steps li.done { color: var(--a-ink) }
+.dms-steps li.done > span[aria-hidden] { background: var(--a-green); border-color: var(--a-green) }
+.dms-steps li.done::before { background: var(--a-green) }
+.dms-todo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 14px; border-top: 1px solid var(--a-line2) }
+.dms-todo b { font-size: 13px; margin-right: 4px }
+.dms-todo a.dms-warn:hover { filter: brightness(.96); text-decoration: underline }
+
+/* tabs */
+.dms-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--a-line); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none }
+.dms-tabs::-webkit-scrollbar { display: none }
+.dms-tabs button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--a-mut); cursor: pointer; white-space: nowrap }
+.dms-tabs button:hover { color: var(--a-ink) }
+.dms-tabs button.on { color: var(--a-ink) }
+.dms-tabs button.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-red) }
+.dms-tabs i { font-style: normal; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #fdf3e2; color: var(--a-amber); font-size: 11px; font-weight: 700 }
+.dms-panels, .dms-panels .adm-bikeform, .dms-stack { display: grid; gap: 20px; min-width: 0 }
+
+
+/* show only the active tab's panels (the form's save bar shows on the tabs with form fields) */
+.dms-tabbed[data-active=details] [data-tab]:not([data-tab=details]),
+.dms-tabbed[data-active=media] [data-tab]:not([data-tab=media]),
+.dms-tabbed[data-active=advert] [data-tab]:not([data-tab=advert]),
+.dms-tabbed[data-active=checks] [data-tab]:not([data-tab=checks]),
+.dms-tabbed[data-active=money] [data-tab]:not([data-tab=money]),
+.dms-tabbed[data-active=media] [data-savebar],
+.dms-tabbed[data-active=money] [data-savebar] { display: none }
+.dms-tabbed[data-active=media] .adm-bikeform,
+.dms-tabbed[data-active=money] .adm-bikeform { display: none }
+
+.dms-money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start }
+
+@media (max-width: 1200px) {
+  .dms-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .dms-summary > :nth-child(4) { border-left: 0 }
+  .dms-summary > :nth-child(n+4) { border-top: 1px solid var(--a-line2) }
+}
+@media (max-width: 900px) {
+  .dms-record-top { grid-template-columns: minmax(0, 1fr) }
+  .dms-record-img { width: 100%; max-width: 360px }
+  .dms-facts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .dms-facts div:nth-child(4n) { border-right: 1px solid var(--a-line2) }
+  .dms-facts div:nth-child(2n) { border-right: 0 }
+  .dms-facts div:nth-last-child(-n+4) { border-bottom: 1px solid var(--a-line2) }
+  .dms-facts div:nth-last-child(-n+2) { border-bottom: 0 }
+  .dms-money { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 700px) {
+  .dms-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .dms-summary > * { border-left: 0; border-top: 1px solid var(--a-line2) }
+  .dms-summary > :nth-child(-n+2) { border-top: 0 }
+  .dms-summary > :nth-child(2n) { border-left: 1px solid var(--a-line2) }
+  .dms-filters, .dms-filters input[type=search] { width: 100% }
+  .dms-filters select { flex: 1 }
+  .dms-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px }
+  .dms-steps li:nth-child(4)::before { display: none }
+  .dms-warns { max-width: none; justify-content: flex-end }
+}
+
+/* dashboard: 6 figures per panel (3 x 2) and the needs-attention list */
+.adm-statrow .adm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.adm-statrow .adm-stats a:nth-child(4) { border-left: 0 }
+.adm-statrow .adm-stats a:nth-child(n+4) { border-top: 1px solid var(--a-line2) }
+.dms-attn { margin-bottom: 14px }
+.dms-attn ul { list-style: none; margin: 0; padding: 0 }
+.dms-attn li + li { border-top: 1px solid var(--a-line2) }
+.dms-attn a { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 16px; color: inherit; text-decoration: none }
+.dms-attn a:hover { background: #fafafc }
+.dms-attn b { font-size: 14px; font-weight: 600 }
+.dms-attn .dms-warns { max-width: none; justify-content: flex-end }
+@media (max-width: 600px) {
+  .adm-statrow .adm-stats { grid-template-columns: 1fr 1fr }
+  .adm-statrow .adm-stats a:nth-child(n) { border-left: 1px solid var(--a-line2); border-top: 1px solid var(--a-line2) }
+  .adm-statrow .adm-stats a:nth-child(odd) { border-left: 0 }
+  .adm-statrow .adm-stats a:nth-child(-n+2) { border-top: 0 }
+  .dms-attn a { flex-direction: column; align-items: flex-start }
+  .dms-attn .dms-warns { justify-content: flex-start }
+}

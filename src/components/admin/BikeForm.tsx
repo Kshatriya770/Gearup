@@ -164,7 +164,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
     <form ref={formRef} onSubmit={submit} className="adm-bikeform" noValidate={false}>
       {v.id && <input type="hidden" name="id" value={v.id} />}
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="details">
         <h2>Registration</h2>
         <div className="adm-grid">
           <Field label="Registration" name="registration" error={err('registration')} hint="Looks up the make, model, variant, year, engine size, colour, fuel, gearbox, VIN, previous owners and specification (20p per lookup on One Auto). Check the details afterwards; everything stays editable.">
@@ -182,7 +182,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         {lookup.msg && <p className={lookup.ok ? 'adm-ok' : 'adm-err'} role="status">{lookup.msg}</p>}
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="details">
         <h2>Bike details</h2>
         <div className="adm-grid">
           <Field label="Make" name="make" error={err('make')}>
@@ -250,7 +250,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="details">
         <h2>Showroom & delivery</h2>
         <div className="adm-grid">
           <Field label="Showroom location" name="showroomLocation" error={err('showroomLocation')} hint="Shown on the bike card. Enter a different location when stock moves to another showroom.">
@@ -264,7 +264,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="advert">
         <h2>Price & website</h2>
         <div className="adm-grid">
           <Field label="Price (£)" name="pricePounds" error={err('pricePounds')}>
@@ -311,7 +311,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="advert">
         <h2>Publish to</h2>
         <p className="adm-muted">Choose where this bike goes when it&apos;s published. Each channel can be switched on or off for this bike.</p>
         <div className="adm-pub">
@@ -345,7 +345,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="checks">
         <h2>Completed checks</h2>
         <p className="adm-muted">Only record completed checks backed by a report. The print sheet shows clearance and inspection claims when both the date and reference are present.</p>
         <div className="adm-grid">
@@ -355,7 +355,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
           <Field label="Inspection report reference" name="inspectionReference" error={err('inspectionReference')}><input id="inspectionReference" name="inspectionReference" maxLength={300} defaultValue={v.inspectionReference ?? ''} /></Field>
         </div>
       </section>
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="advert">
         <h2>Description</h2>
         <div className="adm-grid">
           <Field label="Headline" name="headline" wide hint='Overview tab title, e.g. "Ready for the long way round"'>
@@ -379,7 +379,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <section className="adm-card adm-sec">
+      <section className="adm-card adm-sec" data-tab="advert">
         <h2>Search engines (optional)</h2>
         <div className="adm-grid">
           <Field label="Page title" name="seoTitle" wide hint="Defaults to year, make, model and price.">
@@ -391,7 +391,7 @@ export function BikeForm({ values = {}, mode }: { values?: BikeFormValues; mode:
         </div>
       </section>
 
-      <div className="adm-savebar">
+      <div className="adm-savebar" data-savebar>
         {state && <span className={state.ok ? 'adm-ok' : 'adm-err'}>{state.ok ? state.message : state.error}</span>}
         <button className="adm-btn adm-btn-red" disabled={pending}>
           {pending ? 'Saving…' : mode === 'new' ? 'Create bike' : 'Save changes'}

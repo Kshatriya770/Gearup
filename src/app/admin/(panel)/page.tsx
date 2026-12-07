@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LeadsTable } from '@/components/admin/LeadsTable';
+import { AGED_DAYS, bikeMoney, bikeWarnings, daysBetween } from '@/lib/bike-insights';
 import { gbp } from '@/lib/format';
 import { db } from '@/server/db';
+import { insightSelect, toInsight } from '@/server/services/stock-insights';
 
 const requestTime = () => Date.now();
 
@@ -24,7 +26,7 @@ export default async function DashboardPage() {
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  const [byStatus, stockValue, newLeads, reserved, due, soldMonth, latest] = await Promise.all([
+  const [byStatus, stockValue, newLeads, reserved, due, soldMonth, latest, onHand, soldBikes] = await Promise.all([
     db.bike.groupBy({ by: ['status'], _count: true }),
     db.bike.aggregate({ where: { status: { in: ['available', 'reserved'] } }, _sum: { price: true } }),
     db.lead.count({ where: { stage: 'new' } }),
@@ -37,7 +39,27 @@ export default async function DashboardPage() {
       take: 6,
       select: { id: true, year: true, make: true, model: true, registration: true, price: true, status: true, createdAt: true, photos: { where: { kind: 'main' }, orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } } },
     }),
+    db.bike.findMany({
+      where: { status: { in: ['draft', 'in_preparation', 'available', 'reserved'] } },
+      orderBy: { createdAt: 'asc' },
+      select: { ...insightSelect, id: true, year: true, make: true, model: true },
+    }),
+    db.bike.findMany({
+      where: { status: 'sold', soldAt: { gte: monthStart } },
+      select: { ...insightSelect },
+    }),
   ]);
+  const nowDate = new Date(now);
+  const insights = onHand.map((b) => ({ b, i: toInsight(b) }));
+  const flagged = insights
+    .map(({ b, i }) => ({ b, warnings: bikeWarnings(i, nowDate) }))
+    .filter((x) => x.warnings.length)
+    .sort((a, z) => z.warnings.filter((w) => w.level === 'alert').length - a.warnings.filter((w) => w.level === 'alert').length);
+  const costed = insights.map(({ i }) => bikeMoney(i)).filter((m) => m.margin != null);
+  const potential = Math.round(costed.reduce((s, m) => s + (m.margin ?? 0), 0) / 100);
+  const aged = insights.filter(({ i }) => i.status !== 'reserved' && daysBetween(i.createdAt, nowDate) >= AGED_DAYS).length;
+  const monthProfit = soldBikes.map((b) => bikeMoney(toInsight(b))).filter((m) => m.margin != null);
+  const profitMonth = Math.round(monthProfit.reduce((s, m) => s + (m.margin ?? 0), 0) / 100);
   const count = (s: string) => byStatus.find((r) => r.status === s)?._count ?? 0;
   const value = Math.round((stockValue._sum.price ?? 0) / 100);
   const today = new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -48,12 +70,16 @@ export default async function DashboardPage() {
     ['Reserved', count('reserved'), '/admin/stock'],
     ['In preparation', count('in_preparation'), '/admin/stock'],
     ['Stock value', gbp(value), '/admin/stock'],
+    ['Potential profit', costed.length ? gbp(potential) : '–', '/admin/stock?sort=margin'],
+    [`${AGED_DAYS}+ days in stock`, aged, '/admin/stock?sort=oldest'],
   ];
-  const sales: [string, number, string, boolean][] = [
+  const sales: [string, number | string, string, boolean][] = [
     ['New enquiries', newLeads, '/admin/leads?view=new', newLeads > 0],
     ['Follow-ups due', due, '/admin/leads?view=due', due > 0],
     ['Paid reservations', reserved, '/admin/sales', false],
-    ['Sold this month', soldMonth, '/admin/stock', false],
+    ['Sold this month', soldMonth, '/admin/stock?view=sold', false],
+    ['Profit this month', monthProfit.length ? gbp(profitMonth) : '–', '/admin/stock?view=sold', false],
+    ['Needs attention', flagged.length, '/admin/stock?view=attention', flagged.length > 0],
   ];
 
   return (
@@ -97,6 +123,36 @@ export default async function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {flagged.length > 0 && (
+        <section className="adm-panel dms-attn">
+          <div className="adm-panel-h">
+            <h2>Needs attention</h2>
+            <Link href="/admin/stock?view=attention" className="adm-link">
+              See all {flagged.length}
+            </Link>
+          </div>
+          <ul>
+            {flagged.slice(0, 6).map(({ b, warnings }) => (
+              <li key={b.id}>
+                <Link href={`/admin/stock/${b.id}`}>
+                  <b>
+                    {b.year} {b.make} {b.model}
+                  </b>
+                  <span className="dms-warns">
+                    {warnings.slice(0, 3).map((w) => (
+                      <span key={w.key} className={`dms-warn ${w.level}`}>
+                        {w.text}
+                      </span>
+                    ))}
+                    {warnings.length > 3 && <span className="dms-warn more">+{warnings.length - 3}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="adm-dashgrid">
         <section className="adm-panel">
