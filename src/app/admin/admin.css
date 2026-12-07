@@ -136,7 +136,7 @@ a.adm-tile:hover{border-color:var(--a-red);transform:translateY(-2px)}
 .adm-margin b{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1;color:var(--a-green)}
 .adm-margin b.neg{color:var(--a-red)}
 .adm-margin small{color:var(--a-mut);font-size:12px}
-.adm-danger{border-top:1px solid var(--a-line);margin-top:18px;padding-top:12px}
+.adm-danger{border-top:1px solid var(--a-line);margin-top:18px;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.adm-danger .adm-err{flex-basis:100%;margin:0}
 
 /* photos */
 .adm-drop{width:100%;border:2px dashed var(--a-line);border-radius:12px;background:#faf9f6;padding:28px;color:var(--a-mut);font:inherit;font-weight:600;cursor:pointer}

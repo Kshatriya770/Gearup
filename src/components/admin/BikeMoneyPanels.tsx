@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from 'react';
-import { addCost, deleteCost, markSold, saveAcquisition, setArchived, type FormResult } from '@/app/admin/(panel)/stock/bike-actions';
+import { addCost, deleteBike, deleteCost, markSold, saveAcquisition, setArchived, type FormResult } from '@/app/admin/(panel)/stock/bike-actions';
 
 const gbp = (pence: number) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
@@ -40,6 +40,8 @@ export type MoneyProps = {
 
 export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs, sold }: MoneyProps) {
   const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [acqState, acqAction, acqPending] = useActionState<FormResult, FormData>(saveAcquisition, null);
   const [costState, costAction, costPending] = useActionState<FormResult, FormData>(addCost, null);
   const [soldState, soldAction, soldPending] = useActionState<FormResult, FormData>(markSold, null);
@@ -212,6 +214,24 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
           >
             {status === 'archived' ? 'Restore from archive (as draft)' : 'Archive this bike (hide from stock list and website)'}
           </button>
+          <button
+            type="button"
+            className="adm-link-btn dark"
+            disabled={deleting}
+            onClick={() => {
+              if (!window.confirm('Delete this bike permanently?\n\nIts photos, costs, history checks and notes are deleted too. This cannot be undone.\n\nTo just hide it, use Archive instead.')) return;
+              setDeleting(true);
+              startTransition(async () => {
+                const result = await deleteBike(bikeId);
+                // on success the action redirects to the stock list
+                if (result && !result.ok) setDeleteError(result.error);
+                setDeleting(false);
+              });
+            }}
+          >
+            {deleting ? 'Deleting…' : 'Delete permanently'}
+          </button>
+          {deleteError && <p className="adm-err" role="status">{deleteError}</p>}
         </div>
       </section>
     </>

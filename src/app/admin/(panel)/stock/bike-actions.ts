@@ -289,6 +289,42 @@ export async function setArchived(bikeId: string, archived: boolean) {
   updateTag(BIKES_TAG);
 }
 
+/**
+ * Delete a bike for good (test entries, duplicates, mistakes). Bikes with a sale, reservation, order or enquiry
+ * are kept for the records: those can only be archived. Files uploaded for this bike are removed from storage too;
+ * promo banners and anything shared with another bike are left alone.
+ */
+export async function deleteBike(bikeId: string): Promise<FormResult> {
+  const user = await requireStaff();
+  const bike = await db.bike.findUnique({
+    where: { id: bikeId },
+    select: {
+      id: true, status: true, year: true, make: true, model: true, registration: true, videoUrl: true, cutoutUrl: true,
+      photos: { select: { url: true } },
+      _count: { select: { orders: true, leads: true } },
+    },
+  });
+  if (!bike) return { ok: false, error: 'Bike not found.' };
+  if (bike.status === 'sold' || bike.status === 'reserved' || bike._count.orders > 0)
+    return { ok: false, error: 'This bike has a sale, reservation or order, so it is kept for your records. Archive it instead.' };
+  if (bike._count.leads > 0)
+    return { ok: false, error: 'This bike has customer enquiries linked to it, so it is kept for your records. Archive it instead.' };
+
+  await db.$transaction([
+    db.vehicleCheck.deleteMany({ where: { bikeId } }),
+    db.bike.delete({ where: { id: bikeId } }),
+  ]);
+  await audit(user.id, 'bike.delete', bikeId, { bike: `${bike.year} ${bike.make} ${bike.model}`, registration: bike.registration });
+
+  const files = [...bike.photos.map((p) => p.url), bike.videoUrl, bike.cutoutUrl].filter((u): u is string => !!u);
+  for (const url of new Set(files)) {
+    const stillUsed = (await db.bikePhoto.count({ where: { url } })) + (await db.promoAsset.count({ where: { url } }));
+    if (!stillUsed) await removeStaffMedia(url, [`bikes/${bikeId}/`]).catch(() => undefined);
+  }
+  updateTag(BIKES_TAG);
+  redirect('/admin/stock');
+}
+
 /** Cut-out (bike on a transparent background) used on the home page hero and showroom tiles. */
 export async function setBikeCutout(bikeId: string, url: string | null) {
   const user = await requireStaff();
