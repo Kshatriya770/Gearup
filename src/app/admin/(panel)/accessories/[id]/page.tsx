@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductForm, type ProductValues } from '@/components/admin/ProductForm';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Product' };
 
@@ -10,6 +11,7 @@ const pounds = (p: number | null) => (p == null ? '' : (p / 100).toFixed(2));
 
 /** /admin/accessories/new creates; /admin/accessories/<id> edits. */
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const { created } = await searchParams;
   const categories = await db.productCategory.findMany({ orderBy: { sortOrder: 'asc' } });

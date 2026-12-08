@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { timeAgo } from '@/lib/crm';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Customers' };
 
 const requestTime = () => Date.now();
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireStaff();
   const { q = '' } = await searchParams;
   const now = requestTime();
   const term = q.trim();

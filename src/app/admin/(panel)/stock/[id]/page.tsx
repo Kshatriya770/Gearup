@@ -13,6 +13,7 @@ import { VideoManager } from '@/components/admin/VideoManager';
 import { staffVideoMaxBytes } from '@/server/services/staff-media';
 import { db } from '@/server/db';
 import { oneAutoConfigured, oneAutoLive } from '@/server/services/one-auto';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Edit bike' };
 
@@ -32,6 +33,7 @@ const statusLabel: Record<string, string> = {
 };
 
 export default async function EditBikePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const { created } = await searchParams;
   const bike = await db.bike.findUnique({

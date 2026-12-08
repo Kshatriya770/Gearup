@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { requireStaff } from '@/server/auth';
 import { LeadsTable } from '@/components/admin/LeadsTable';
 
 export const metadata: Metadata = { title: 'Part-ex & valuations' };
@@ -6,7 +7,8 @@ export const metadata: Metadata = { title: 'Part-ex & valuations' };
 const requestTime = () => Date.now();
 
 /** Part-exchange and sell-your-bike submissions (they're leads with the bike details in the form data). */
-export default function ValuationsPage() {
+export default async function ValuationsPage() {
+  await requireStaff();
   return (
     <>
       <header className="adm-head">

@@ -4,12 +4,14 @@ import { notFound } from 'next/navigation';
 import { CustomerForm } from '@/components/admin/CrmForms';
 import { LeadsTable } from '@/components/admin/LeadsTable';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Customer' };
 
 const requestTime = () => Date.now();
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const c = await db.customer.findUnique({
     where: { id },

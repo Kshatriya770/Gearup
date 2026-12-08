@@ -2,11 +2,13 @@ import Link from 'next/link';
 import type { Prisma } from '@/generated/prisma/client';
 import { leadStages, leadTypes, timeAgo } from '@/lib/crm';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 type Props = { where?: Prisma.LeadWhereInput; now: number; emptyText?: string; limit?: number; bare?: boolean };
 
 /** Lead list used by Leads, Valuations and the dashboard. */
 export async function LeadsTable({ where, now, emptyText = 'No leads yet. Website form submissions will appear here.', limit = 200, bare = false }: Props) {
+  await requireStaff();
   const leads = await db.lead.findMany({
     where,
     orderBy: { createdAt: 'desc' },

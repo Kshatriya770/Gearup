@@ -4,12 +4,14 @@ import { notFound } from 'next/navigation';
 import { LeadControls, NoteForm } from '@/components/admin/CrmForms';
 import { activityKinds, leadStages, leadTypes, timeAgo } from '@/lib/crm';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Lead' };
 
 const requestTime = () => Date.now();
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const now = requestTime();
   const lead = await db.lead.findUnique({

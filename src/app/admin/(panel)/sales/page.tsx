@@ -4,6 +4,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { timeAgo } from '@/lib/crm';
 import { money, orderStatus } from '@/lib/orders';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Sales & reservations' };
 
@@ -19,6 +20,7 @@ const views = [
 ] as const;
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  await requireStaff();
   const { view = 'active' } = await searchParams;
   const now = requestTime();
   const where: Prisma.OrderWhereInput = {

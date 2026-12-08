@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { CodeToggle, NewCodeForm } from '@/components/admin/ProductForm';
 import { money } from '@/lib/orders';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Discount codes' };
 
 export default async function CodesPage() {
+  await requireStaff();
   const codes = await db.discountCode.findMany({ orderBy: { createdAt: 'desc' } });
   return (
     <>

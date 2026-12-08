@@ -5,6 +5,7 @@ import { bikeMoney, bikeWarnings, daysBetween } from '@/lib/bike-insights';
 import { gbp } from '@/lib/format';
 import { db } from '@/server/db';
 import { insightSelect, toInsight } from '@/server/services/stock-insights';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Stock' };
 
@@ -41,6 +42,7 @@ type Params = { show?: string; showroom?: string; view?: string; q?: string; sor
 
 /** The stock book: every bike with its price, margin, days in stock, channels and what still needs doing. */
 export default async function StockPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await requireStaff();
   const params = await searchParams;
   const archived = params.show === 'archived';
   const showroom = params.showroom ?? '';

@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { money } from '@/lib/orders';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Accessories' };
 
 export default async function AdminAccessoriesPage() {
+  await requireStaff();
   const products = await db.product.findMany({ orderBy: [{ active: 'desc' }, { popularity: 'asc' }], include: { category: true, variants: true } });
   return (
     <>

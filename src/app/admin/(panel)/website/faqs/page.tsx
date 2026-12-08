@@ -4,10 +4,12 @@ import { redirect } from 'next/navigation';
 import { FaqManager } from '@/components/admin/CmsForms';
 import { faqSections } from '@/lib/cms';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Website · FAQs' };
 
 export default async function WebsiteFaqsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
+  await requireStaff();
   const { section: wanted } = await searchParams;
   // Delivery's current quote/collection questions live together with the service page.
   if (wanted === 'delivery') redirect('/admin/website/services?service=delivery');

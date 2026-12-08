@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { requireStaff } from '@/server/auth';
 import Link from 'next/link';
 import { BikeForm } from '@/components/admin/BikeForm';
 
 export const metadata: Metadata = { title: 'Add bike' };
 
-export default function NewBikePage() {
+export default async function NewBikePage() {
+  await requireStaff();
   return (
     <>
       <header className="adm-head">

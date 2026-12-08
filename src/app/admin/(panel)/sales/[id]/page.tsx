@@ -5,12 +5,14 @@ import { notFound } from 'next/navigation';
 import { OrderNotes, StageList, StatusControls } from '@/components/admin/OrderControls';
 import { money, orderStatus } from '@/lib/orders';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Order' };
 
 const balanceLabel: Record<string, string> = { finance: 'Finance', bank_transfer: 'Bank transfer', part_exchange: 'Part-exchange' };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const order = await db.order.findUnique({
     where: { id },

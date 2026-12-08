@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { PromoLibrary } from '@/components/admin/PromoLibrary';
 import { db } from '@/server/db';
+import { requireStaff } from '@/server/auth';
 
 export const metadata: Metadata = { title: 'Promo library' };
 
 export default async function PromoLibraryPage() {
+  await requireStaff();
   const promos = await db.promoAsset.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
   const uses = await db.bikePhoto.groupBy({ by: ['url'], where: { url: { in: promos.map((p) => p.url) } }, _count: { _all: true } });
   const useCount = new Map(uses.map((u) => [u.url, u._count._all]));

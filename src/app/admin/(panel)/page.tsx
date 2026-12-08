@@ -5,6 +5,7 @@ import { AGED_DAYS, bikeMoney, bikeWarnings, daysBetween } from '@/lib/bike-insi
 import { gbp } from '@/lib/format';
 import { db } from '@/server/db';
 import { insightSelect, toInsight } from '@/server/services/stock-insights';
+import { requireStaff } from '@/server/auth';
 
 const requestTime = () => Date.now();
 
@@ -21,6 +22,7 @@ const statusLabel: Record<string, string> = {
 
 /** Dealer dashboard: stock position, sales and enquiries at a glance, then the work to do. */
 export default async function DashboardPage() {
+  await requireStaff();
   const now = requestTime();
   const monthStart = new Date(now);
   monthStart.setDate(1);
