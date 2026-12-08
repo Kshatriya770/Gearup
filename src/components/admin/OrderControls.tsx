@@ -25,7 +25,7 @@ export function StageList({ orderId, stages }: { orderId: string; stages: { id: 
             />
             <span>
               <b>{s.name}</b>
-              {s.doneAt && <small>{new Date(s.doneAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>}
+              {s.doneAt && <small>{new Date(s.doneAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>}
             </span>
           </label>
         </li>

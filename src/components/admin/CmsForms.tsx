@@ -212,7 +212,7 @@ export function LegalForm({ slug, page, path }: { slug: string; page: LegalPage;
           <h2>
             {page.title} {page.published ? <span className="adm-pill s-available">Published</span> : <span className="adm-pill">Draft, not on the website</span>}
           </h2>
-          {page.updatedAt && <p className="adm-muted">Last saved {new Date(page.updatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
+          {page.updatedAt && <p className="adm-muted">Last saved {new Date(page.updatedAt).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' })} (UK time)</p>}
         </div>
         <a href={`${path}?preview=1`} target="_blank" rel="noopener" className="adm-link">
           {page.published ? 'View page ↗' : 'Preview draft ↗'}
@@ -392,7 +392,7 @@ export function ReviewManager({ reviews }: { reviews: ReviewRow[] }) {
             <li key={r.id} className={r.active ? undefined : 'is-off'}>
               <div>
                 <b>
-                  {'★'.repeat(r.rating)} {r.author} · {new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {r.source}
+                  {'★'.repeat(r.rating)} {r.author} · {new Date(r.date).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric' })} · {r.source}
                 </b>
                 <p>{r.body}</p>
                 {r.featured && <span className="adm-pill s-available">Featured</span>} {!r.active && <span className="adm-pill">Hidden</span>}
