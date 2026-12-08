@@ -25,9 +25,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   });
   if (!lead) notFound();
 
-  const [staff, authors] = await Promise.all([
+  const [staff, authors, recent] = await Promise.all([
+    // Read-only inbox context; actions still target only the selected enquiry.
     db.user.findMany({ where: { role: { in: ['sales', 'manager', 'admin'] } }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     db.user.findMany({ where: { id: { in: lead.activities.map((a) => a.byUserId).filter((x): x is string => !!x) } }, select: { id: true, name: true } }),
+    db.lead.findMany({ where: { OR: [{ stage: { notIn: ['won', 'lost'] } }, { id }] }, orderBy: { updatedAt: 'desc' }, take: 12, select: { id: true, type: true, stage: true, message: true, customer: { select: { firstName: true, lastName: true } } } }),
   ]);
   const author = (uid: string | null) => authors.find((a) => a.id === uid)?.name ?? 'System';
   const c = lead.customer;
@@ -68,10 +70,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         </div>
       </header>
 
-      <div className="adm-edit">
+      <div className="dms-inbox">
+        <nav className="dms-inbox-list adm-card" aria-label="Recent enquiries"><h2>Enquiries</h2>{recent.map(item => <Link key={item.id} href={'/admin/leads/' + item.id} className={item.id === lead.id ? 'on' : undefined} aria-current={item.id === lead.id ? 'page' : undefined}><b>{[item.customer.firstName, item.customer.lastName].filter(Boolean).join(' ')}</b><small>{leadTypes[item.type]} · {leadStages[item.stage]}</small><span>{item.message?.slice(0, 90) || 'Open enquiry details'}</span></Link>)}<Link className="adm-link" href="/admin/leads">All enquiries →</Link></nav>
         <div className="adm-edit-main">
           <section className="adm-card adm-sec">
-            <h2>What they sent</h2>
+            <h2>Customer enquiry</h2>
+            {lead.type === 'viewing' && <p className="adm-notice">This is a viewing request. Confirm arrangements directly with the customer and add a note below.</p>}
             {lead.bike && (
               <p>
                 About{' '}

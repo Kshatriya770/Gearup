@@ -16,9 +16,10 @@ type Item = {
 const sections: { title: string; items: Item[] }[] = [
   { title: '', items: [{ href: '/admin', label: 'Dashboard', icon: 'grid' }] },
   {
-    title: 'DMS',
+    title: 'Vehicles',
     items: [
       { href: '/admin/stock', label: 'Stock', icon: 'moto' },
+      { href: '/admin/stock-book', label: 'Stock book', icon: 'grid' },
       { href: '/admin/promos', label: 'Promo library', icon: 'tag' },
       { href: '/admin/sales', label: 'Sales & reservations', icon: 'cart' },
       {
@@ -29,10 +30,11 @@ const sections: { title: string; items: Item[] }[] = [
     ],
   },
   {
-    title: 'CRM',
+    title: 'Customers & enquiries',
     items: [
       { href: '/admin/customers', label: 'Customers', icon: 'users' },
       { href: '/admin/leads', label: 'Leads & enquiries', icon: 'mail' },
+      { href: '/admin/viewings', label: 'Viewing requests', icon: 'mail' },
     ],
   },
   {
@@ -65,7 +67,7 @@ export function AdminNav({ role }: { role: string }) {
     .flatMap((s) => s.items)
     .filter((it) => !it.soon)
     .sort((a, b) => b.href.length - a.href.length)
-    .find((it) => (it.href === '/admin' ? pathname === '/admin' : pathname.startsWith(it.href)));
+    .find((it) => (it.href === '/admin' ? pathname === '/admin' : (pathname === it.href || pathname.startsWith(it.href + '/'))));
 
   return (
     <>
@@ -78,9 +80,9 @@ export function AdminNav({ role }: { role: string }) {
           <div key={i} className="adm-nav-group">
             {s.title && <span className="adm-nav-title">{s.title}</span>}
             {s.items
-              .filter((it) => !it.adminOnly || role === 'admin')
+              .filter((it) => !it.soon && (!it.adminOnly || role === 'admin'))
               .map((it) => {
-                const active = it.href === '/admin' ? pathname === '/admin' : pathname.startsWith(it.href);
+                const active = it.href === '/admin' ? pathname === '/admin' : (pathname === it.href || pathname.startsWith(it.href + '/'));
                 return it.soon ? (
                   <span key={it.href} className="adm-nav-link soon" title={`Coming in ${it.soon}`}>
                     <Icon name={it.icon} className="i adm-ni" />

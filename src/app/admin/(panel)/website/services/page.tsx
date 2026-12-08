@@ -9,6 +9,11 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   await requireStaff(['manager', 'admin']);
   const { service } = await searchParams;
   const slug = typeof service === 'string' && isServiceSlug(service) ? service : 'finance';
+  if (slug === 'insurance') return <section className="adm-card adm-sec">
+    <h2>Insurance advertisement & information notice</h2>
+    <p>Publishing the completed insurance notice enables the supplied Quotezone affiliate link in the website header, with its advertisement label and commission disclosure. Insurance applications take place on the external provider’s website.</p>
+    <p><Link href="/admin/website/pages">Edit the insurance information notice (IDD) in Terms & privacy →</Link></p>
+  </section>;
   const editor = await getServiceEditor(slug);
   return <>
     <nav aria-label="Service pages" className="adm-service-pages">

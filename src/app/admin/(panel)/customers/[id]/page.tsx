@@ -6,6 +6,8 @@ import { LeadsTable } from '@/components/admin/LeadsTable';
 import { db } from '@/server/db';
 import { requireStaff } from '@/server/auth';
 
+import { RelatedOrders } from '@/components/admin/RelatedOrders';
+
 export const metadata: Metadata = { title: 'Customer' };
 
 const requestTime = () => Date.now();
@@ -15,7 +17,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const c = await db.customer.findUnique({
     where: { id },
-    include: { soldBikes: { select: { id: true, year: true, make: true, model: true, soldPrice: true, soldAt: true } }, user: { select: { email: true } } },
+    include: { _count: { select: { leads: true, orders: true, soldBikes: true } }, soldBikes: { select: { id: true, year: true, make: true, model: true, soldPrice: true, soldAt: true } }, user: { select: { email: true } } },
   });
   if (!c) notFound();
 
@@ -34,12 +36,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           </p>
         </div>
       </header>
+      <nav className="dms-record-links" aria-label="Customer records"><a href="#customer-enquiries">Enquiries <b>{c._count.leads}</b></a><a href="#customer-orders">Reservations & orders <b>{c._count.orders}</b></a><a href="#customer-bikes">Bikes bought <b>{c._count.soldBikes}</b></a></nav>
       <div className="adm-edit">
         <div className="adm-edit-main">
-          <section>
+          <section id="customer-enquiries">
             <h2 className="adm-h2">Enquiries</h2>
             <LeadsTable where={{ customerId: c.id }} now={requestTime()} emptyText="No enquiries from this customer." />
           </section>
+          <section id="customer-orders"><h2 className="adm-h2">Reservations & orders</h2><RelatedOrders where={{ customerId: c.id }} /></section>
+          <div id="customer-bikes" />{c.soldBikes.length === 0 && <p className="adm-muted">No bike purchases recorded for this customer.</p>}
           {c.soldBikes.length > 0 && (
             <section className="adm-card adm-sec">
               <h2>Bikes bought</h2>

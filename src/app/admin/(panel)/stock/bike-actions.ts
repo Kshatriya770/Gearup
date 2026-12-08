@@ -231,7 +231,7 @@ export async function saveAcquisition(_prev: FormResult, form: FormData): Promis
   const parsed = acquisitionSchema.safeParse(fromForm(form));
   if (!parsed.success) return zodError(parsed.error);
   const { purchasePricePounds, sellerName, notes, ...rest } = parsed.data;
-  const data = { ...rest, purchasePrice: purchasePricePounds * 100, sellerName: sellerName ?? null, notes: notes ?? null };
+  const data = { ...rest, purchasePrice: Math.round(purchasePricePounds * 100), sellerName: sellerName ?? null, notes: notes ?? null };
   await db.acquisition.upsert({ where: { bikeId }, create: { bikeId, ...data }, update: data });
   await audit(user.id, 'bike.acquisition', bikeId, { purchasePrice: data.purchasePrice });
   return { ok: true, message: 'Purchase saved.' };
@@ -243,9 +243,30 @@ export async function addCost(_prev: FormResult, form: FormData): Promise<FormRe
   const parsed = costSchema.safeParse(fromForm(form));
   if (!parsed.success) return zodError(parsed.error);
   const amount = Math.round(parsed.data.amountPounds * 100);
-  await db.bikeCost.create({ data: { bikeId, category: parsed.data.category, amount, note: parsed.data.note ?? null } });
+  await db.bikeCost.create({ data: { bikeId, category: parsed.data.category, amount, note: parsed.data.note ?? null, incurredAt: parsed.data.incurredAt } });
   await audit(user.id, 'bike.cost_add', bikeId, { amount, category: parsed.data.category });
   return { ok: true, message: 'Cost added.' };
+}
+
+/** Correct an existing basic cost record, without overwriting another staff edit. */
+export async function updateCost(_prev: FormResult, form: FormData): Promise<FormResult> {
+  const user = await requireStaff();
+  const id = String(form.get('id') ?? '');
+  const bikeId = String(form.get('bikeId') ?? '');
+  const parsed = costSchema.safeParse(fromForm(form));
+  const previous = z.object({ amount: z.number().int(), category: z.string(), note: z.string().nullable(), incurredAt: z.string().datetime() }).safeParse(
+    (() => { try { return JSON.parse(String(form.get('previous'))); } catch { return null; } })(),
+  );
+  if (!parsed.success) return zodError(parsed.error);
+  if (!previous.success) return { ok: false, error: 'Reload this cost before editing it.' };
+  const amount = Math.round(parsed.data.amountPounds * 100);
+  const result = await db.bikeCost.updateMany({
+    where: { id, bikeId, ...previous.data, incurredAt: new Date(previous.data.incurredAt) },
+    data: { category: parsed.data.category, amount, note: parsed.data.note ?? null, incurredAt: parsed.data.incurredAt },
+  });
+  if (!result.count) return { ok: false, error: 'This cost was changed or removed. Reload the page before saving again.' };
+  await audit(user.id, 'bike.cost_update', bikeId, { amount, category: parsed.data.category });
+  return { ok: true, message: 'Cost updated.' };
 }
 
 export async function deleteCost(costId: string) {
@@ -276,8 +297,8 @@ export async function markSold(_prev: FormResult, form: FormData): Promise<FormR
     buyerId = buyer.id;
   }
 
-  await db.bike.update({ where: { id: bikeId }, data: { status: 'sold', soldAt, soldPrice: soldPricePounds * 100, buyerId } });
-  await audit(user.id, 'bike.sold', bikeId, { soldPrice: soldPricePounds * 100 });
+  await db.bike.update({ where: { id: bikeId }, data: { status: 'sold', soldAt, soldPrice: Math.round(soldPricePounds * 100), buyerId } });
+  await audit(user.id, 'bike.sold', bikeId, { soldPrice: Math.round(soldPricePounds * 100) });
   updateTag(BIKES_TAG);
   return { ok: true, message: 'Marked as sold. Removed from the website.' };
 }

@@ -13,7 +13,8 @@ export const insightSelect = {
   motExpiry: true,
   hpiClearAt: true,
   createdAt: true,
-  acquisition: { select: { purchasePrice: true } },
+  soldAt: true,
+  acquisition: { select: { purchasePrice: true, purchasedAt: true } },
   costs: { select: { amount: true } },
   checks: { orderBy: { createdAt: 'desc' }, take: 1, select: { clear: true, live: true } },
   _count: { select: { photos: { where: { kind: 'main' } } } },
@@ -36,5 +37,7 @@ export function toInsight(row: InsightRow): InsightInput {
     lastCheck: row.checks[0] ?? null,
     hpiClearAt: row.hpiClearAt,
     createdAt: row.createdAt,
+    purchasedAt: row.acquisition?.purchasedAt,
+    soldAt: row.soldAt,
   };
 }

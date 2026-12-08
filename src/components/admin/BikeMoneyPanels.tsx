@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from 'react';
-import { addCost, deleteBike, deleteCost, markSold, saveAcquisition, setArchived, type FormResult } from '@/app/admin/(panel)/stock/bike-actions';
+import { addCost, deleteBike, markSold, saveAcquisition, setArchived, type FormResult } from '@/app/admin/(panel)/stock/bike-actions';
 
-const gbp = (pence: number) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+import { CostRow, type CostRecord } from './CostRow';
+
+const gbp = (pence: number) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Submit a server action without React resetting the form; refresh the page on success. */
 function useSubmit(action: (d: FormData) => void, state: FormResult, resetOnOk = false) {
@@ -34,7 +36,7 @@ export type MoneyProps = {
   pricePence: number;
   status: string;
   acquisition: { source: string; purchasePrice: number; purchasedAt: string; sellerName: string | null; vatType: string; notes: string | null } | null;
-  costs: { id: string; category: string; amount: number; note: string | null; incurredAt: string }[];
+  costs: CostRecord[];
   sold: { soldPrice: number | null; soldAt: string | null; buyer: string | null };
 };
 
@@ -51,8 +53,8 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
 
   const totalCosts = costs.reduce((s, c) => s + c.amount, 0);
   const purchase = acquisition?.purchasePrice ?? 0;
-  const sale = sold.soldPrice ?? pricePence;
-  const margin = sale - purchase - totalCosts;
+  const sale = status === 'sold' ? sold.soldPrice : pricePence;
+  const margin = sale == null || !acquisition ? null : sale - purchase - totalCosts;
 
   return (
     <>
@@ -60,13 +62,13 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
         <div className="adm-sec-head">
           <div>
             <h2>Purchase & costs</h2>
-            <p className="adm-muted">Only staff see this. Used for profit per bike.</p>
+            <p className="adm-muted">Purchase amounts and additional costs recorded for this bike.</p>
           </div>
           <div className="adm-margin">
-            <small>{sold.soldPrice ? 'Profit on sale' : 'Margin at asking price'}</small>
-            <b className={margin < 0 ? 'neg' : ''}>{acquisition ? gbp(margin) : '–'}</b>
+            <small>{status === 'sold' ? 'Sale margin before VAT' : 'Asking margin before VAT'}</small>
+            <b className={margin != null && margin < 0 ? 'neg' : ''}>{margin == null ? 'Not recorded' : gbp(margin)}</b>
             <small>
-              {gbp(sale)} − {gbp(purchase)} bought − {gbp(totalCosts)} costs
+              {sale == null ? 'Sale price not recorded' : gbp(sale)} − {acquisition ? gbp(purchase) : 'purchase not recorded'} − {gbp(totalCosts)} costs. VAT is not calculated.
             </small>
           </div>
         </div>
@@ -85,7 +87,7 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
           </label>
           <label className="adm-field">
             <span>Purchase price (£)</span>
-            <input name="purchasePricePounds" type="number" required defaultValue={acquisition ? acquisition.purchasePrice / 100 : ''} />
+            <input name="purchasePricePounds" type="number" min="0" max="1000000" step="0.01" required defaultValue={acquisition ? acquisition.purchasePrice / 100 : ''} />
           </label>
           <label className="adm-field">
             <span>Date bought</span>
@@ -114,34 +116,13 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
           </div>
         </form>
 
-        <h3 className="adm-h3">Prep costs</h3>
+        <h3 className="adm-h3">Additional costs ({costs.length})</h3>
         {costs.length > 0 && (
-          <table className="adm-table adm-mini">
-            <tbody>
-              {costs.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.incurredAt}</td>
-                  <td className="adm-cap">{c.category}</td>
-                  <td>{c.note}</td>
-                  <td className="adm-num">{gbp(c.amount)}</td>
-                  <td className="adm-num">
-                    <button
-                      type="button"
-                      className="adm-link-btn dark"
-                      onClick={() =>
-                        startTransition(async () => {
-                          await deleteCost(c.id);
-                          router.refresh();
-                        })
-                      }
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="adm-table-wrap"><table className="adm-table adm-mini">
+            <thead><tr><th>Date</th><th>Category</th><th>Note</th><th className="adm-num">Amount</th><th>Actions</th></tr></thead>
+            <tbody>{costs.map(cost => <CostRow key={cost.id} bikeId={bikeId} cost={cost} />)}</tbody>
+            <tfoot><tr><th colSpan={3}>Total additional costs</th><td className="adm-num">{gbp(totalCosts)}</td><td /></tr></tfoot>
+          </table></div>
         )}
         <form onSubmit={submitCost} className="adm-inline adm-costform">
           <input type="hidden" name="bikeId" value={bikeId} />
@@ -154,6 +135,7 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
             <option value="other">Other</option>
           </select>
           <input name="amountPounds" type="number" step="0.01" min="0.01" required placeholder="£" aria-label="Amount" />
+          <input name="incurredAt" type="date" aria-label="Date incurred" />
           <input name="note" placeholder="Note (e.g. rear tyre)" aria-label="Note" />
           <button className="adm-btn adm-btn-sm" disabled={costPending}>
             Add cost
@@ -166,7 +148,7 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
         <h2>Sale</h2>
         {status === 'sold' ? (
           <p>
-            Sold for <b>{gbp(sold.soldPrice ?? 0)}</b>
+            {sold.soldPrice == null ? 'Sale price not recorded' : <>Sold for <b>{gbp(sold.soldPrice)}</b></>}
             {sold.soldAt && <> on {sold.soldAt}</>}
             {sold.buyer && <> to {sold.buyer}</>}. Not shown on the website.
           </p>
@@ -175,7 +157,7 @@ export function BikeMoneyPanels({ bikeId, pricePence, status, acquisition, costs
             <input type="hidden" name="bikeId" value={bikeId} />
             <label className="adm-field">
               <span>Sold price (£)</span>
-              <input name="soldPricePounds" type="number" required defaultValue={pricePence / 100} />
+              <input name="soldPricePounds" type="number" min="0" max="1000000" step="0.01" required defaultValue={pricePence / 100} />
             </label>
             <label className="adm-field">
               <span>Date sold</span>

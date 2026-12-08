@@ -1,3 +1,4 @@
+import { stockDays } from './stock-records';
 /**
  * What the DMS shows about each bike at a glance: the warnings ("needs attention"), its progress from
  * bought to sold, and the money (cost, margin). Pure, so the stock list, bike record and dashboard agree.
@@ -17,6 +18,8 @@ export type InsightInput = {
   lastCheck: { clear: boolean; live: boolean } | null;
   hpiClearAt: Date | null;
   createdAt: Date;
+  purchasedAt?: Date | null;
+  soldAt?: Date | null;
 };
 
 export type Warning = { key: string; level: 'alert' | 'warn'; text: string };
@@ -34,8 +37,8 @@ export const daysBetween = (from: Date, now: Date) => Math.max(0, Math.floor((no
 export function bikeMoney(b: Pick<InsightInput, 'price' | 'purchasePrice' | 'costs' | 'soldPrice' | 'status'>) {
   const totalCost = b.purchasePrice == null ? null : b.purchasePrice + b.costs;
   const sellPrice = b.status === 'sold' && b.soldPrice != null ? b.soldPrice : b.price;
-  const margin = totalCost == null ? null : sellPrice - totalCost;
-  return { totalCost, sellPrice, margin, marginPct: totalCost == null || !sellPrice ? null : Math.round(((sellPrice - totalCost) / sellPrice) * 100) };
+  const margin = totalCost == null || (b.status === 'sold' && b.soldPrice == null) ? null : sellPrice - totalCost;
+  return { totalCost, sellPrice, margin, marginPct: margin == null || totalCost == null || !sellPrice ? null : Math.round(((sellPrice - totalCost) / sellPrice) * 100) };
 }
 
 export function bikeWarnings(b: InsightInput, now: Date): Warning[] {
@@ -60,7 +63,7 @@ export function bikeWarnings(b: InsightInput, now: Date): Warning[] {
   if (!b.registration) out.push({ key: 'reg', level: 'warn', text: 'No registration' });
   if (!b.description?.trim()) out.push({ key: 'description', level: 'warn', text: 'No description' });
   if ((b.status === 'available' || b.status === 'reserved') && !b.visible) out.push({ key: 'hidden', level: 'warn', text: 'Hidden from the website' });
-  if (b.status !== 'reserved' && daysBetween(b.createdAt, now) >= AGED_DAYS) out.push({ key: 'aged', level: 'warn', text: `In stock ${daysBetween(b.createdAt, now)} days` });
+  if (b.status !== 'reserved' && (stockDays(b, now) ?? 0) >= AGED_DAYS) out.push({ key: 'aged', level: 'warn', text: `In stock ${(stockDays(b, now) ?? 0)} days` });
 
   // alerts first, keep the order above within each level
   return [...out.filter((w) => w.level === 'alert'), ...out.filter((w) => w.level === 'warn')];
@@ -72,9 +75,9 @@ export function bikeSteps(b: InsightInput): Step[] {
   return [
     { key: 'bought', label: 'Bought', done: b.purchasePrice != null },
     { key: 'photos', label: 'Photos', done: b.mainPhotos >= MIN_PHOTOS },
-    { key: 'check', label: 'History check', done: !!b.hpiClearAt || !!(b.lastCheck?.live && b.lastCheck.clear) },
+    { key: 'check', label: 'History check', done: b.lastCheck?.live ? b.lastCheck.clear : !!b.hpiClearAt },
     { key: 'onsale', label: 'On sale', done: onSale },
-    { key: 'reserved', label: 'Reserved', done: b.status === 'reserved' || b.status === 'sold' },
+    { key: 'reserved', label: 'Reserved', done: b.status === 'reserved' },
     { key: 'sold', label: 'Sold', done: b.status === 'sold' },
   ];
 }

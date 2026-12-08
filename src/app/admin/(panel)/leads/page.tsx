@@ -19,12 +19,14 @@ const views = [
   ['all', 'All'],
 ] as const;
 
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string }> }) {
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string; q?: string }> }) {
   const user = await requireStaff();
-  const { view = 'open', type } = await searchParams;
+  const { view = 'open', type, q: search = '' } = await searchParams;
   const now = requestTime();
 
+  const term = search.trim().slice(0, 120);
   const where: Prisma.LeadWhereInput = {
+    ...(term ? { OR: [{ message: { contains: term, mode: 'insensitive' as const } }, { customer: { firstName: { contains: term, mode: 'insensitive' as const } } }, { customer: { lastName: { contains: term, mode: 'insensitive' as const } } }, { customer: { email: { contains: term, mode: 'insensitive' as const } } }, { bike: { registration: { contains: term, mode: 'insensitive' as const } } }] } : {}),
     ...(type && type in leadTypes ? { type: type as LeadTypeKey } : {}),
     ...(view === 'open' ? { stage: { notIn: ['won', 'lost'] } } : {}),
     ...(view === 'new' ? { stage: 'new' } : {}),
@@ -33,7 +35,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     ...(view === 'closed' ? { stage: { in: ['won', 'lost'] } } : {}),
   };
   const byType = await db.lead.groupBy({ by: ['type'], where: { stage: { notIn: ['won', 'lost'] } }, _count: true });
-  const q = (v: string, t?: string) => `/admin/leads?view=${v}${t ? `&type=${t}` : ''}`;
+  const q = (v: string, t?: string) => '/admin/leads?' + new URLSearchParams({ view: v, ...(t ? { type: t } : {}), ...(term ? { q: term } : {}) }).toString();
 
   return (
     <>
@@ -43,6 +45,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <p className="adm-muted">Every website form lands here. Open a lead to call, note, assign and set a follow-up.</p>
         </div>
       </header>
+      <form className="dms-filters dms-lead-search" action="/admin/leads"><input type="hidden" name="view" value={view} />{type && <input type="hidden" name="type" value={type} />}<input type="search" name="q" defaultValue={term} aria-label="Search enquiries" placeholder="Customer, email, reg or message" /><button className="adm-btn adm-btn-sm">Search</button>{term && <Link className="adm-link" href="/admin/leads">Clear</Link>}<Link className="adm-link" href="/admin/viewings">Viewing requests →</Link></form>
       <div className="adm-tabs">
         {views.map(([v, l]) => (
           <Link key={v} href={q(v, type)} className={view === v ? 'on' : undefined}>

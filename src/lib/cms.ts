@@ -87,7 +87,7 @@ export const legalPages = {
   returns: { title: 'Returns, Refunds & Cancellation Policy', path: '/legal/returns', about: 'Explains cancellations, refunds, return arrangements and your statutory consumer rights.' },
   'vehicle-condition': { title: 'Used Motorcycle Condition & Warranty Policy', path: '/legal/vehicle-condition', about: 'Explains refurbishment, vehicle condition, warranty cover and how faults are handled.' },
   delivery: { title: 'Delivery & Collection Policy', path: '/legal/delivery', about: 'Explains delivery costs, timescales, inspection on arrival, collection and transport arrangements.' },
-  insurance: { title: 'Insurance Information Notice (IDD)', path: '/legal/insurance', about: 'Our status when introducing you to motorcycle insurance, and how we are paid.' },
+  insurance: { title: 'Insurance Information Notice (IDD)', path: '/legal/insurance', about: 'Our role in displaying insurance advertisements and how we are paid.' },
   complaints: { title: 'Complaints Procedure', path: '/legal/complaints', about: 'How to raise a complaint and what happens next.' },
 } as const;
 export type LegalSlug = keyof typeof legalPages;

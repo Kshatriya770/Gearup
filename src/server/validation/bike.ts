@@ -108,9 +108,14 @@ export function parseHistory(text = ''): { title: string; note: string | null }[
     });
 }
 
+const pounds = (min: number, max: number) => z.preprocess(
+  value => typeof value === 'string' && /^\d+(?:\.\d{1,2})?$/.test(value.trim()) ? Number(value) : value,
+  z.number().finite().min(min).max(max).refine(value => Math.abs(Math.round(value * 100) - value * 100) < 0.00001, 'Use at most two decimal places.'),
+);
+
 export const acquisitionSchema = z.object({
   source: z.enum(['trade', 'private', 'part_exchange', 'auction', 'other']),
-  purchasePricePounds: int(0, 1_000_000),
+  purchasePricePounds: pounds(0, 1_000_000),
   purchasedAt: z.preprocess((v) => (v ? new Date(String(v)) : new Date()), z.date()),
   sellerName: text,
   vatType: z.enum(['margin', 'qualifying']),
@@ -119,12 +124,13 @@ export const acquisitionSchema = z.object({
 
 export const costSchema = z.object({
   category: z.enum(['parts', 'labour', 'mot', 'valet', 'transport', 'other']),
-  amountPounds: z.preprocess((v) => Number(String(v ?? '').replace(/[^0-9.]/g, '')), z.number().min(0.01).max(100_000)),
+  amountPounds: pounds(0.01, 100_000),
+  incurredAt: z.preprocess((v) => v ? new Date(String(v)) : new Date(), z.date()),
   note: text,
 });
 
 export const soldSchema = z.object({
-  soldPricePounds: int(0, 1_000_000),
+  soldPricePounds: pounds(0, 1_000_000),
   soldAt: z.preprocess((v) => (v ? new Date(String(v)) : new Date()), z.date()),
   buyerName: text,
   buyerEmail: z.preprocess((v) => (v === '' ? null : v), z.email().nullable().optional()),

@@ -1,39 +1,43 @@
-This Insurance Information Notice (sometimes called an IDD notice) gives you important information about how we arrange motorbike insurance quotes. Please read it before you ask for a quote.
+This insurance information notice explains the advertisements on the GearUp Motorcycles website. It is also described on our website as our Initial Disclosure Document (IDD).
 
 ## 1. Who we are
 
-GearUp Motorcycles is a trading name of [Company legal name], company number [Company number], of [Registered office address].
+GearUp Motorcycles is operated by [Legal owner name]. Business status: [Company number if incorporated, or sole trader status]. Registered or business address: [Registered or business address].
 
-## 2. Our regulatory status
+For enquiries about our website, email [sales@gearupmotorcycles.co.uk](mailto:sales@gearupmotorcycles.co.uk) or telephone 0744 0721478.
 
-We are an Introducer Appointed Representative (IAR) of [Insurance partner legal name], which is authorised and regulated by the Financial Conduct Authority (FCA), firm reference number [Partner FRN].
+## 2. Our role
 
-As an Introducer Appointed Representative, we can only introduce you to [Insurance partner name] and pass on your details. We cannot give you advice or a recommendation about insurance, and we do not arrange or sell the insurance ourselves.
+Our role under this affiliate arrangement is to display advertisements. We do not provide insurance comparisons, sell or arrange insurance, or give advice or recommendations about insurance policies. Displaying this advertisement does not make GearUp an appointed representative of Seopa.
 
-You can check this on the FCA Register at register.fca.org.uk or by calling the FCA on 0800 111 6768.
+## 3. The advertised service
 
-## 3. Whose products are offered
+Quotezone.co.uk is a trading name of Seopa Ltd, which is authorised and regulated by the Financial Conduct Authority under firm reference number 313860. These regulatory details belong to Seopa Ltd, not GearUp Motorcycles. You can check Seopa’s details on the [FCA Register](https://register.fca.org.uk/).
 
-[Insurance partner name] is a price comparison service that searches a panel of UK motorbike insurers. It does not search the whole market. Quotes are shown from the panel of insurers it works with.
+The advertisement takes you to an external website. Quotezone provides an insurance comparison service; the relevant insurer or broker provides the quotation and any insurance contract. GearUp does not decide whether you qualify for insurance or handle your application.
 
-## 4. No advice
+## 4. How we are paid
 
-We and [Insurance partner name] do not give advice. You will need to decide for yourself whether a policy meets your needs. Please read the policy documents, including the key information document, before you buy.
+We receive a commission if you purchase an insurance policy through our affiliate link. The advertisement is labelled “Ad”, and the commission disclosure is displayed beside it before you click.
 
-## 5. How we are paid
+## 5. No advice or recommendation
 
-The quote service is free for you to use. If you buy a policy after being introduced by us, we may receive a commission from [Insurance partner name]. This does not change the price you pay. You can ask us how much commission we receive.
+We do not assess your insurance needs or recommend a particular insurer or policy. Please check the insurer or broker’s policy wording, exclusions, excesses, charges and cancellation terms before deciding whether a policy meets your needs.
+
+Clicking an advertisement or obtaining a quotation does not mean insurance cover is in place. The relevant provider must confirm your cover.
 
 ## 6. Your information
 
-When you ask for a quote, your details are passed to [Insurance partner name] so they can show you quotes. See our [privacy policy](/legal/privacy) and the partner's own privacy notice.
+GearUp does not collect insurance quotation or application details through this advertisement. Information you provide after leaving our website is handled under the external provider’s privacy policy and terms.
+
+See our [Privacy Policy](/legal/privacy) for information about our website and the [Quotezone Privacy Policy](https://www.quotezone.co.uk/about/privacy-policy) for its service.
 
 ## 7. Complaints
 
-If you are unhappy with our service in introducing you, contact us first using our [complaints procedure](/legal/complaints). Complaints about the quote service or a policy should go to [Insurance partner name] or the insurer.
+For a complaint about GearUp’s website or advertisement, contact us using the details above or see our [Complaints Procedure](/legal/complaints).
 
-If your complaint is not resolved, you may be able to refer it to the Financial Ombudsman Service free of charge: financial-ombudsman.org.uk or 0800 023 4567.
+Complaints about the comparison service should be directed to Quotezone. Complaints about a quotation, policy or claim should be directed to the relevant insurer or broker. Their complaints procedures explain whether referral to the Financial Ombudsman Service is available.
 
-## 8. Financial Services Compensation Scheme
+## 8. Financial protection
 
-Insurers are covered by the Financial Services Compensation Scheme (FSCS). You may be entitled to compensation if an insurer cannot meet its obligations. Find out more at fscs.org.uk or on 0800 678 1100.
+Any Financial Services Compensation Scheme protection depends on the relevant provider, policy and eligibility rules. Check the provider’s documents and the [FSCS website](https://www.fscs.org.uk/) for information. Displaying an advertisement does not guarantee cover, compensation or payment of a claim.

@@ -4,14 +4,16 @@ import { Icon } from '@/components/ui/Icon';
 import { getNavigation } from '@/server/services/navigation';
 import { site } from '@/lib/site';
 import { telHref, waHref, type Business } from '@/lib/cms';
-import { getBusiness } from '@/server/services/cms';
+import { getBusiness, getLegalPage } from '@/server/services/cms';
 import { BasketCount } from './BasketCount';
 import { MenuButton } from './MenuButton';
 import { NavLink } from './NavLink';
+import { InsuranceAdvertisement } from './InsuranceAdvertisement';
 
 export async function Header({ business }: { business?: Business } = {}) {
   const biz = business ?? await getBusiness();
   const navigation = await getNavigation();
+  const insuranceNotice = await getLegalPage('insurance');
   return (
     <>
       <div className="promo">
@@ -83,6 +85,7 @@ export async function Header({ business }: { business?: Business } = {}) {
           </div>
         </nav>
       </header>
+      {insuranceNotice.published && insuranceNotice.body && <InsuranceAdvertisement />}
     </>
   );
 }

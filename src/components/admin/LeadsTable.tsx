@@ -13,7 +13,7 @@ export async function LeadsTable({ where, now, emptyText = 'No leads yet. Websit
     where,
     orderBy: { createdAt: 'desc' },
     take: limit,
-    include: { customer: true, assignedTo: { select: { name: true } }, bike: { select: { year: true, make: true, model: true } } },
+    include: { customer: true, assignedTo: { select: { name: true } }, bike: { select: { id: true, year: true, make: true, model: true } } },
   });
 
   if (!leads.length) return <p className={bare ? 'adm-empty bare' : 'adm-empty'}>{emptyText}</p>;
@@ -53,12 +53,12 @@ export async function LeadsTable({ where, now, emptyText = 'No leads yet. Websit
                   </Link>
                   <small className="adm-sub">{l.customer.email ?? l.customer.phone}</small>
                 </td>
-                <td className="adm-about">{about}</td>
+                <td className="adm-about">{l.bike ? <Link className="adm-link" href={'/admin/stock/' + l.bike.id}>{about}</Link> : about}{l.bike && l.message && <small className="adm-sub dms-lead-summary">{l.message.slice(0, 100)}</small>}</td>
                 <td>
                   <span className={`adm-stage st-${l.stage}`}>{leadStages[l.stage]}</span>
                 </td>
                 <td>{l.assignedTo?.name ?? <span className="adm-muted">Unassigned</span>}</td>
-                <td className={due ? 'adm-due' : undefined}>{l.followUpAt ? l.followUpAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</td>
+                <td className={due ? 'adm-due' : undefined}>{l.followUpAt ? <><span>{l.followUpAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })}</span>{due && <small className="adm-sub">Due for follow-up</small>}</> : <span className="adm-muted">Not set</span>}</td>
               </tr>
             );
           })}

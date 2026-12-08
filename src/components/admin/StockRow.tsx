@@ -18,7 +18,7 @@ export type StockRowData = {
   status: string;
   visible: boolean;
   mileage: number;
-  daysInStock: number;
+  daysInStock: number | null;
   createdAt: number;
   channels: string[];
   totalCostPence: number | null;
@@ -82,7 +82,7 @@ export function StockRow({ bike }: { bike: StockRowData }) {
         )}
       </td>
       <td className="adm-num">
-        <span className={bike.daysInStock >= 60 && bike.status !== 'sold' ? 'dms-aged' : undefined}>{bike.daysInStock}</span>
+        <span className={bike.daysInStock != null && bike.daysInStock >= 60 && bike.status !== 'sold' ? 'dms-aged' : undefined}>{bike.daysInStock ?? '—'}</span>
       </td>
       <td>
         <select form={formId} name="status" defaultValue={bike.status} className={`adm-status s-${bike.status}`} aria-label={`Status of ${bike.name}`}>

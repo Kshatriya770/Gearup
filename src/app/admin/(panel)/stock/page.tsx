@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StockRow, type StockRowData } from '@/components/admin/StockRow';
-import { bikeMoney, bikeWarnings, daysBetween } from '@/lib/bike-insights';
+import { bikeMoney, bikeWarnings } from '@/lib/bike-insights';
 import { gbp } from '@/lib/format';
 import { db } from '@/server/db';
 import { insightSelect, toInsight } from '@/server/services/stock-insights';
 import { requireStaff } from '@/server/auth';
+
+import { stockDays } from '@/lib/stock-records';
 
 export const metadata: Metadata = { title: 'Stock' };
 
@@ -17,6 +19,7 @@ const views = [
   ['draft', 'Draft'],
   ['sold', 'Sold'],
   ['attention', 'Needs attention'],
+  ['aged', '60+ days'],
 ] as const;
 type View = (typeof views)[number][0];
 
@@ -36,6 +39,7 @@ const inView: Record<View, (b: StockRowData) => boolean> = {
   draft: (b) => b.status === 'draft',
   sold: (b) => b.status === 'sold',
   attention: (b) => b.warnings.length > 0,
+  aged: (b) => b.warnings.some(w => w.key === 'aged'),
 };
 
 type Params = { show?: string; showroom?: string; view?: string; q?: string; sort?: string };
@@ -86,11 +90,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       registration: b.registration,
       showroomLocation: b.showroomLocation,
       image: b.photos[0]?.url ?? null,
-      pricePounds: Math.round(b.price / 100),
+      pricePounds: b.price / 100,
       status: b.status,
       visible: b.visible,
       mileage: b.mileage,
-      daysInStock: daysBetween(b.createdAt, now),
+      daysInStock: stockDays(insight, now),
       createdAt: b.createdAt.getTime(),
       channels: b.publishChannels,
       totalCostPence: money.totalCost,
@@ -104,7 +108,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const matches = (b: StockRowData) => !needle || `${b.name}${b.variant ?? ''}${b.registration ?? ''}`.toLowerCase().replace(/\s+/g, '').includes(needle);
   const searched = all.filter(matches);
   const bikes = searched.filter(inView[view]).sort((a, b) => {
-    if (sort === 'oldest') return b.daysInStock - a.daysInStock;
+    if (sort === 'oldest') return (b.daysInStock ?? -1) - (a.daysInStock ?? -1);
     if (sort === 'price-high') return b.pricePounds - a.pricePounds;
     if (sort === 'price-low') return a.pricePounds - b.pricePounds;
     if (sort === 'margin') return (b.marginPence ?? -Infinity) - (a.marginPence ?? -Infinity);
@@ -117,7 +121,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const costed = onHand.filter((b) => b.totalCostPence != null);
   const cost = costed.reduce((s, b) => s + (b.totalCostPence ?? 0), 0) / 100;
   const profit = costed.reduce((s, b) => s + (b.marginPence ?? 0), 0) / 100;
-  const avgDays = onHand.length ? Math.round(onHand.reduce((s, b) => s + b.daysInStock, 0) / onHand.length) : 0;
+  const dated = onHand.filter(b => b.daysInStock != null);
+  const avgDays = dated.length ? Math.round(dated.reduce((s, b) => s + (b.daysInStock ?? 0), 0) / dated.length) : 0;
   const attention = all.filter((b) => b.warnings.length).length;
 
   const link = (next: Partial<Params>) => {
@@ -140,9 +145,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             </Link>
           </p>
         </div>
-        <Link href="/admin/stock/new" className="adm-btn adm-btn-red">
+        <div className="adm-head-acts"><Link href="/admin/stock-book" className="adm-btn adm-btn-line">Stock book</Link><Link href="/admin/stock/new" className="adm-btn adm-btn-red">
           + Add bike
-        </Link>
+        </Link></div>
       </header>
 
       {!archived && (
@@ -161,7 +166,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             {costed.length < onHand.length && <em>{onHand.length - costed.length} without a purchase price</em>}
           </div>
           <div>
-            <small>Potential profit</small>
+            <small>Margin before VAT</small>
             <b className={profit < 0 ? 'neg' : undefined}>{costed.length ? gbp(profit) : '–'}</b>
           </div>
           <div>

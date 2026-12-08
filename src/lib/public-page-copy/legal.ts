@@ -18,7 +18,7 @@ export const legalCopy = {
     "policyreturns": "Explains cancellations, refunds, return arrangements and your statutory consumer rights.",
     "policyvehiclecondition": "Explains refurbishment, vehicle condition, warranty cover and how faults are handled.",
     "policydelivery": "Explains delivery costs, timescales, inspection on arrival, collection and transport arrangements.",
-    "policyinsurance": "Our status when introducing you to motorcycle insurance, and how we are paid.",
+    "policyinsurance": "Our role in displaying insurance advertisements and how we are paid.",
     "policycomplaints": "How to raise a complaint and what happens next."
   }
 } satisfies PageCopyGroups;

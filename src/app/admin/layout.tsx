@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import './admin.css';
 import './admin-refresh.css';
 import './dms.css';
+import './dms-workspace.css';
 
 export const metadata: Metadata = {
   title: { default: 'GearUp Admin', template: '%s · GearUp Admin' },

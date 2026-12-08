@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LeadsTable } from '@/components/admin/LeadsTable';
-import { AGED_DAYS, bikeMoney, bikeWarnings, daysBetween } from '@/lib/bike-insights';
+import { AGED_DAYS, bikeMoney, bikeWarnings } from '@/lib/bike-insights';
 import { gbp } from '@/lib/format';
 import { db } from '@/server/db';
 import { insightSelect, toInsight } from '@/server/services/stock-insights';
 import { requireStaff } from '@/server/auth';
 
 const requestTime = () => Date.now();
+
+import { stockDays } from '@/lib/stock-records';
+import { RecordActivity } from '@/components/admin/RecordActivity';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
@@ -59,7 +62,7 @@ export default async function DashboardPage() {
     .sort((a, z) => z.warnings.filter((w) => w.level === 'alert').length - a.warnings.filter((w) => w.level === 'alert').length);
   const costed = insights.map(({ i }) => bikeMoney(i)).filter((m) => m.margin != null);
   const potential = Math.round(costed.reduce((s, m) => s + (m.margin ?? 0), 0) / 100);
-  const aged = insights.filter(({ i }) => i.status !== 'reserved' && daysBetween(i.createdAt, nowDate) >= AGED_DAYS).length;
+  const aged = insights.filter(({ i }) => i.status !== 'reserved' && (stockDays(i, nowDate) ?? 0) >= AGED_DAYS).length;
   const monthProfit = soldBikes.map((b) => bikeMoney(toInsight(b))).filter((m) => m.margin != null);
   const profitMonth = Math.round(monthProfit.reduce((s, m) => s + (m.margin ?? 0), 0) / 100);
   const count = (s: string) => byStatus.find((r) => r.status === s)?._count ?? 0;
@@ -68,19 +71,19 @@ export default async function DashboardPage() {
   const days = (d: Date) => Math.max(0, Math.floor((now - d.getTime()) / 86400000));
 
   const stock: [string, string | number, string][] = [
-    ['For sale', count('available'), '/admin/stock'],
-    ['Reserved', count('reserved'), '/admin/stock'],
-    ['In preparation', count('in_preparation'), '/admin/stock'],
+    ['For sale', count('available'), '/admin/stock?view=sale'],
+    ['Reserved', count('reserved'), '/admin/stock?view=reserved'],
+    ['In preparation', count('in_preparation'), '/admin/stock?view=prep'],
     ['Stock value', gbp(value), '/admin/stock'],
-    ['Potential profit', costed.length ? gbp(potential) : '–', '/admin/stock?sort=margin'],
-    [`${AGED_DAYS}+ days in stock`, aged, '/admin/stock?sort=oldest'],
+    ['Stock margin before VAT', costed.length ? gbp(potential) : '–', '/admin/stock?sort=margin'],
+    [`${AGED_DAYS}+ days in stock`, aged, '/admin/stock?view=aged&sort=oldest'],
   ];
   const sales: [string, number | string, string, boolean][] = [
     ['New enquiries', newLeads, '/admin/leads?view=new', newLeads > 0],
     ['Follow-ups due', due, '/admin/leads?view=due', due > 0],
     ['Paid reservations', reserved, '/admin/sales', false],
     ['Sold this month', soldMonth, '/admin/stock?view=sold', false],
-    ['Profit this month', monthProfit.length ? gbp(profitMonth) : '–', '/admin/stock?view=sold', false],
+    ['Sold margin before VAT', monthProfit.length ? gbp(profitMonth) : '–', '/admin/stock?view=sold', false],
     ['Needs attention', flagged.length, '/admin/stock?view=attention', flagged.length > 0],
   ];
 
@@ -196,6 +199,7 @@ export default async function DashboardPage() {
           </ul>
         </section>
       </div>
+      <section className="adm-card adm-sec dms-dashboard-activity"><div className="adm-sec-head"><h2>Recent stock activity</h2><Link className="adm-link" href="/admin/stock-book">Open stock book →</Link></div><RecordActivity /></section>
     </>
   );
 }
