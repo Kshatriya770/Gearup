@@ -53,7 +53,7 @@ export function HistoryCheckPanel({ bikeId, registration, connected, live, check
             <li key={c.id}>
               <span className={`adm-pill ${c.clear ? 's-available' : 's-reserved'}`}>{c.clear ? 'Clear' : 'Problems found'}</span>
               <span>
-                {new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {c.registration}
+                {new Date(c.createdAt).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric' })} · {c.registration}
                 {!c.live && ' · test'}
               </span>
               <a href={`/admin/checks/${c.id}`} target="_blank" rel="noopener" className="adm-link">

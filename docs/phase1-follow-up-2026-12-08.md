@@ -39,3 +39,7 @@ The public coming-soon gate remains enabled. Existing payment/email configuratio
 - [ASA affiliate guidance](https://www.asa.org.uk/advice-online/affiliate-marketing.html): advertising must be identifiable before interacting with affiliate content.
 
 The completed copy is in `prisma/legal-drafts/insurance.md` and Admin → Website → Terms & privacy. It makes no promise that GearUp's advertisement guarantees cover or FSCS compensation.
+
+## Post-deployment timestamp fix
+
+The live legal editor exposed a hydration mismatch because its save timestamp used the server/browser default timezone. Reproduced with a UTC production server and browsers in Kolkata and Los Angeles, then fixed admin client timestamps to use Europe/London consistently. The production build, lint and 67 tests passed again; the UTC-server browser check passes in London, Kolkata and Los Angeles. This also prevents date-boundary mismatches in the existing review, history-check and order-stage components.
