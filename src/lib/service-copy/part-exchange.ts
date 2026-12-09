@@ -6,6 +6,7 @@ export const partExchangeCopy = {
     financeBenefit: "Outstanding finance settled",
     collectionBenefit: "Collected when we deliver",
     quickValuationTitle: "Value my bike",
+    bestPrices: "We pay the best prices for motorbikes in any condition.",
     valuationButton: "Get my valuation",
     sellPrompt: "Takes under a minute. Want cash instead?",
     sellLink: "Sell it to us",

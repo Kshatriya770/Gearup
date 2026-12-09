@@ -286,7 +286,7 @@ export default async function BikePage({ params }: Props) {
                     <Link href={`/finance?bike=${encodeURIComponent(bike.slug)}#apply`} className="btn btn-ink">
                       Apply for finance
                     </Link>
-                    <Link href={`/part-exchange?bike=${encodeURIComponent(bike.slug)}#details`} className="btn btn-line">
+                    <Link href={`/part-exchange/valuation?bike=${encodeURIComponent(bike.slug)}`} className="btn btn-line">
                       Part-ex my bike
                     </Link>
                   </div>

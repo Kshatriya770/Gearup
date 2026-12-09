@@ -111,3 +111,7 @@
 }
 
 
+/* Rahim, 9 Dec: email fits on one line, WhatsApp logo in the green box */
+.pg-contact .cblock>div{min-width:0}
+.pg-contact .cblock a.go.email{font-size:clamp(13px,1.05vw,15px);word-break:normal;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pg-contact .cblock.wa .ic svg{width:24px;height:24px;color:#fff}

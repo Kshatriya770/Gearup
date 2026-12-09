@@ -35,9 +35,12 @@ export async function Footer({ business }: { business?: Business } = {}) {
                 <Icon name="wa" />
                 WhatsApp us
               </a>
+              <a href={`mailto:${biz.email}`} className="btn btn-email" title={biz.email}>
+                <Icon name="mail" />
+                Email us
+              </a>
             </div>
             <p className="blurb">
-              <a href={`mailto:${biz.email}`}>{biz.email}</a>
               {biz.address &&
                 biz.address.split(/\r?\n/).map((line) => (
                   <Fragment key={line}>
@@ -46,7 +49,6 @@ export async function Footer({ business }: { business?: Business } = {}) {
                   </Fragment>
                 ))}
             </p>
-            <SocialLinks socials={biz.socials} />
           </div>
           {footerNav.map((col, index) => (
             <div key={col.title}>
@@ -73,12 +75,13 @@ export async function Footer({ business }: { business?: Business } = {}) {
             <p className="blurb">
               <Link href="/about">About GearUp</Link>
             </p>
+            <SocialLinks socials={biz.socials} />
           </div>
         </div>
         <div className="legal">
           <div className="wrap">
             <span>
-              © {new Date().getFullYear()} {site.name}.{biz.legalLine ? ` ${biz.legalLine}` : ''}
+              © {new Date().getFullYear()} {site.name}.{biz.legalLine && <b className="legal-line"> {biz.legalLine}</b>}
             </span>
             <span>
               <Link href="/legal">Legal &amp; policies</Link> · <CookieSettingsLink />

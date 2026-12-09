@@ -5,6 +5,7 @@ import { gbp, monthlyPayment } from '@/lib/format';
 import type { Bike } from '@/types';
 import { SaveButton } from './SaveButton';
 import { transmissionLabel } from '@/lib/bike-display';
+import { FRAME_SRC, hasLiveFrame } from '@/lib/photo-frame';
 
 export function bikeHref(bike: Bike) {
   return `/used-bikes/${bike.slug}`;
@@ -35,6 +36,7 @@ export function BikeBadge({ bike }: { bike: Bike }) {
 export function BikeCard({ bike, big = false, list = false }: { bike: Bike; big?: boolean; list?: boolean }) {
   const href = bikeHref(bike);
   const reserved = bike.status === 'reserved';
+  const financeHref = `/finance?bike=${encodeURIComponent(bike.slug)}#apply`;
   const specRows = [
     [String(bike.year), `${bike.mileage.toLocaleString('en-GB')} miles`, `${bike.engineCc} cc`],
     [transmissionLabel(bike.gearbox), bike.colour, bike.fuel].filter((value): value is string => Boolean(value)),
@@ -45,6 +47,8 @@ export function BikeCard({ bike, big = false, list = false }: { bike: Bike; big?
       <Link href={href} className={reserved ? 'im res' : 'im'}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={bike.image} alt={bikeName(bike)} loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {hasLiveFrame(bike.image) && <img className="photo-frame" src={FRAME_SRC} alt="" aria-hidden="true" />}
         <BikeBadge bike={bike} />
       </Link>
       <div className="bd">
@@ -73,17 +77,24 @@ export function BikeCard({ bike, big = false, list = false }: { bike: Bike; big?
             <strong>{gbp(bike.price)}</strong>
             <small>Cash Price</small>
           </div>
-          <div className="bike-card-monthly" title="Example over 48 months, £0 deposit, 19.9% APR representative. Subject to status and affordability.">
-            <strong>{gbp(monthlyPayment(bike.price, 48), 2)}</strong>
-            <small>p/m* on finance</small>
-          </div>
+          {reserved ? (
+            <div className="bike-card-monthly" title="Example over 48 months, £0 deposit, 19.9% APR representative. Subject to status and affordability.">
+              <strong>{gbp(monthlyPayment(bike.price, 48), 2)}</strong>
+              <small>p/m* on finance</small>
+            </div>
+          ) : (
+            <Link href={financeHref} className="bike-card-monthly" title="Example over 48 months, £0 deposit, 19.9% APR representative. Subject to status and affordability. Click to apply for finance.">
+              <strong>{gbp(monthlyPayment(bike.price, 48), 2)}</strong>
+              <small>p/m* on finance</small>
+            </Link>
+          )}
         </div>
         <div className="bike-card-actions">
           {reserved ? (
             <Link href={href} className="btn btn-ink">View reserved bike <Icon name="right" /></Link>
           ) : (
             <>
-              <Link href={`/finance?bike=${encodeURIComponent(bike.slug)}#apply`} className="btn btn-red">Apply for finance</Link>
+              <Link href={financeHref} className="btn btn-red">Apply for finance</Link>
               <Link href={`${href}/reserve`} className="btn btn-ink">Reserve for £99 <Icon name="right" /></Link>
             </>
           )}

@@ -2,7 +2,7 @@
 
 /**
  * Browser-side photo tools for the DMS (client, 19 Nov):
- *  - applyFrame: puts the GearUp "main picture template" (logo + delivery/finance bar) over a bike photo.
+ *  - applyFrame: crops a bike photo to 4:3 and marks it for the GearUp frame, which the website lays on top.
  *  - findDocument / cleanDocument: finds a receipt or document in a photo, cuts away the background,
  *    flattens the perspective and whitens the paper so it reads cleanly on the website.
  * Everything runs on the staff member's device: no upload of originals, no paid API.
@@ -12,7 +12,8 @@ export type Pt = { x: number; y: number };
 /** Corners in order: top-left, top-right, bottom-right, bottom-left (source pixel coordinates). */
 export type Quad = [Pt, Pt, Pt, Pt];
 
-export const FRAME_SRC = '/assets/brand/photo-frame.png';
+import { FRAME_MARK, FRAME_SRC } from './photo-frame';
+export { FRAME_SRC };
 
 function canvas(w: number, h: number) {
   const c = document.createElement('canvas');
@@ -29,27 +30,13 @@ async function toWebp(c: HTMLCanvasElement, name: string, quality = 0.88) {
   return new File([blob], name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
 }
 
-let framePromise: Promise<ImageBitmap> | null = null;
-function loadFrame() {
-  framePromise ??= fetch(FRAME_SRC)
-    .then((r) => {
-      if (!r.ok) throw new Error('Frame image missing');
-      return r.blob();
-    })
-    .then((b) => createImageBitmap(b))
-    .catch((e) => {
-      framePromise = null;
-      throw e;
-    });
-  return framePromise;
-}
-
 /**
- * 4:3 photo with the GearUp frame on top. Landscape photos are cropped to fill;
+ * 4:3 photo marked for the GearUp frame. The frame itself is shown on top by the website (see photo-frame.ts),
+ * so the full-screen viewer and thumbnails show the clean photo. Landscape photos are cropped to fill;
  * portrait ones sit on a blurred copy of themselves so nothing important is cut off.
  */
 export async function applyFrame(file: File, width = 2000): Promise<File> {
-  const [photo, frame] = await Promise.all([createImageBitmap(file), loadFrame()]);
+  const photo = await createImageBitmap(file);
   const W = width;
   const H = Math.round((width * 3) / 4);
   const [c, ctx] = canvas(W, H);
@@ -69,9 +56,8 @@ export async function applyFrame(file: File, width = 2000): Promise<File> {
     const s = Math.min(W / photo.width, H / photo.height);
     ctx.drawImage(photo, (W - photo.width * s) / 2, (H - photo.height * s) / 2, photo.width * s, photo.height * s);
   }
-  ctx.drawImage(frame, 0, 0, W, H);
   photo.close();
-  return toWebp(c, file.name, 0.86);
+  return toWebp(c, file.name.replace(/\.[^.]+$/, '') + FRAME_MARK + '.webp', 0.86);
 }
 
 // ───────────── documents ─────────────

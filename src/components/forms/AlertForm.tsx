@@ -27,7 +27,7 @@ export function AlertForm({ doneText = 'Request saved. Our team will review what
         fields: { 'Looking for': String(form.get('style') ?? 'Any style'), 'Stock follow-up requested': 'Yes' },
         sourcePage: pathname,
         marketingConsent: false,
-        website: String(form.get('website') ?? ''),
+        website: String(form.get('gu_hp_ref') ?? ''),
       }),
     }).catch(() => null);
     if (res?.ok) {
@@ -42,7 +42,7 @@ export function AlertForm({ doneText = 'Request saved. Our team will review what
   return (
     <form className="alertform" onSubmit={submit} data-react="1">
       {state === 'done' ? (
-        <div className="success" style={{ gridColumn: '1/-1' }}>
+        <div className="success alert-done" role="status" style={{ gridColumn: '1/-1' }}>
           <Icon name="check" />
           {doneText}
         </div>
@@ -68,7 +68,7 @@ export function AlertForm({ doneText = 'Request saved. Our team will review what
             <input id="al2" name="contact" placeholder="Email or mobile" required />
           </div>
           {/* hidden from people; bots fill it */}
-          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
+          <input type="text" name="gu_hp_ref" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
           <button className="btn btn-red" disabled={state === 'sending'}>
             {state === 'sending' ? 'Sending…' : 'Send request'}
           </button>

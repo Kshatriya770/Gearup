@@ -39,7 +39,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <div className="pbox">
 <span className="open">{copy.spanShowroomEnquiries}</span>
 <div><b>{biz.phone}</b><small>{biz.hours.map(([day, time]) => `${day} ${time}`).join(" · ")}</small></div>
-<div className="row"><a href={telHref(biz.phone)} className="btn btn-red"><Icon name="phone" />{copy.aCallNow}</a><a href={waHref(biz.whatsapp)} className="btn btn-ghost"><Icon name="chat" />{copy.aWhatsApp}</a></div>
+<div className="row"><a href={telHref(biz.phone)} className="btn btn-red"><Icon name="phone" />{copy.aCallNow}</a><a href={waHref(biz.whatsapp)} className="btn btn-wa" target="_blank" rel="noopener"><Icon name="wa" />{copy.aWhatsApp}</a></div>
 </div>
 </div>
 </section>
@@ -47,8 +47,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <div className="wrap">
 <div className="cblocks four">
 <div className="cblock"><span className="ic"><Icon name="phone" /></span><div><b>{copy.bCallUs}</b><a href={telHref(biz.phone)} className="go">{biz.phone}</a><span>{copy.spanSalesFinanceAndWorkshop}</span></div></div>
-<div className="cblock wa"><span className="ic"><Icon name="chat" /></span><div><b>{copy.bWhatsApp}</b><a href={waHref(biz.whatsapp)} className="go">{biz.phone}</a><span>{copy.spanSendPhotosOfYourPartEx}</span></div></div>
-<div className="cblock"><span className="ic"><Icon name="mail" /></span><div><b>{copy.bEmail}</b><a href={`mailto:${biz.email}`} className="go">{biz.email}</a><span>{copy.spanWeReplyInOpeningHours}</span></div></div>
+<div className="cblock wa"><span className="ic"><Icon name="wa" /></span><div><b>{copy.bWhatsApp}</b><a href={waHref(biz.whatsapp)} className="go">{biz.phone}</a><span>{copy.spanSendPhotosOfYourPartEx}</span></div></div>
+<div className="cblock"><span className="ic"><Icon name="mail" /></span><div><b>{copy.bEmail}</b><a href={`mailto:${biz.email}`} className="go email">{biz.email}</a><span>{copy.spanWeReplyInOpeningHours}</span></div></div>
 <div className="cblock"><span className="ic"><Icon name="pin" /></span><div><b>{copy.bShowroom}</b><a href={mapUrl} className="go" target="_blank" rel="noopener">{addrMain}</a><span>{addrRest}</span></div></div>
 </div>
 </div>
@@ -124,7 +124,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 <div className="wrap">
 <div className="sh"><div><span className="tag">{copy.spanCanTMakeItIn}</span><h2 className="disp">{copy.h2BuyFrom}{" "}<em>{copy.emAnywhere}</em>{" "}{copy.h2InTheUK}</h2><p>{copy.pMostOfOurCustomersNeverVisitHereIsHow}</p></div></div>
 <div className="alt">
-<div className="icard"><div className="ic red"><Icon name="play" /></div><h3>{copy.h3VideoWalkaround}</h3><p>{copy.pEveryBikeHasAFilmedWalkaroundWantACloser}</p><Link href="/used-bikes" className="lnk mt1">{copy.LinkWatchTheVideos}{" "}<Icon name="right" /></Link></div>
+<div className="icard"><div className="ic red"><Icon name="play" /></div><h3>{copy.h3VideoWalkaround}</h3><p>{copy.pEveryBikeHasAFilmedWalkaroundWantACloser}</p><a href={biz.socials.youtube || "/used-bikes"} className="lnk mt1" target="_blank" rel="noopener">{copy.LinkWatchTheVideos}{" "}<Icon name="right" /></a></div>
 <div className="icard"><div className="ic"><Icon name="lock" /></div><h3>{copy.h3ReserveFor99}</h3><p>{copy.pPayTheDepositOnlineAndTheBikeComesOff}</p><Link href="/faq#buying" className="lnk mt1">{copy.LinkHowReservingWorks}{" "}<Icon name="right" /></Link></div>
 <div className="icard"><div className="ic"><Icon name="truck" /></div><h3>{copy.h3DeliveredToYourDoor}</h3><p>{copy.pNationwideDeliveryPricedPerMileFromOurShowroomCall}</p><a href="#enquiry" className="lnk mt1">{copy.aAskForADeliveryPrice}{" "}<Icon name="right" /></a></div>
 </div>

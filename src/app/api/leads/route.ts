@@ -66,7 +66,10 @@ export async function POST(request: Request) {
   const input = parsed.data;
 
   // Bots fill every field; pretend it worked.
-  if (input.website) return NextResponse.json({ ok: true });
+  if (input.website) {
+    console.warn('[lead] hidden anti-spam field was filled; enquiry not saved', input.type);
+    return NextResponse.json({ ok: true });
+  }
   if (Object.keys(input.values).length > 60) return NextResponse.json({ error: 'Bad request' }, { status: 400 });
   const validationError = validateLead(input);
   if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });

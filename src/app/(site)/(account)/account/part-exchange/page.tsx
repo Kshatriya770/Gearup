@@ -54,7 +54,7 @@ export default async function AccountPartExchangePage() {
           </table>
         )}
         <p className="muted">Add your current bike to your order. We value it and take it off your balance.</p>
-        <Link href="/part-exchange#details" className="btn btn-red mt2">
+        <Link href="/part-exchange/valuation" className="btn btn-red mt2">
           Value my bike <Icon name="right" />
         </Link>
       </div>

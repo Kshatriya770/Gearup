@@ -27,19 +27,20 @@ export function generateMetadata(): Promise<Metadata> {
 
 
 
-const brands: { key: string; name: string; logo?: string }[] = [
+const brands: { key: string; name: string; logo: string }[] = [
+  { key: 'lexmoto', name: 'Lexmoto', logo: 'lexmoto.svg' },
   { key: 'honda', name: 'Honda', logo: 'honda.svg' },
   { key: 'yamaha', name: 'Yamaha', logo: 'yamaha.svg' },
-  { key: 'kawasaki', name: 'Kawasaki' },
-  { key: 'triumph', name: 'Triumph' },
+  { key: 'kawasaki', name: 'Kawasaki', logo: 'kawasaki.svg' },
+  { key: 'triumph', name: 'Triumph', logo: 'triumph.svg' },
+  { key: 'vespa', name: 'Vespa', logo: 'vespa.svg' },
+  { key: 'keeway', name: 'Keeway', logo: 'keeway.svg' },
   { key: 'bmw', name: 'BMW', logo: 'bmw.svg' },
   { key: 'suzuki', name: 'Suzuki', logo: 'suzuki.svg' },
-  { key: 'harley', name: 'Harley-Davidson' },
   { key: 'ducati', name: 'Ducati', logo: 'ducati.svg' },
   { key: 'ktm', name: 'KTM', logo: 'ktm.svg' },
   { key: 'royalenfield', name: 'Royal Enfield', logo: 'royalenfield.svg' },
-  { key: 'lexmoto', name: 'Lexmoto' },
-  { key: 'vespa', name: 'Vespa', logo: 'vespa.svg' },
+  { key: 'harley', name: 'Harley-Davidson', logo: 'harley.svg' },
 ];
 
 
@@ -81,7 +82,7 @@ function Tick({ value }: { value: string | boolean }) {
 function BrandLink({ brand, hidden = false }: { brand: (typeof brands)[number]; hidden?: boolean }) {
   return (
     <Link href={`/used-bikes?make=${brand.key}`} title={brand.name} tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
-      {brand.logo ? <img src={`/assets/images/brands/${brand.logo}`} alt={brand.name} /> : <span className={`wm wm-${brand.key}`}>{brand.name}</span>}
+      <img src={`/assets/images/brands/${brand.logo}`} alt={brand.name} className={`bl-${brand.key}`} />
     </Link>
   );
 }
@@ -225,12 +226,11 @@ export default async function HomePage() {
 
       <section className="sec brandsec">
         <div className="wrap">
-          <div className="sh" style={{ marginBottom: 22 }}>
-            <div>
-              <span className="tag">{copy.spanShopByMake}</span>
-            </div>
-            <Link href="/used-bikes" className="lnk">{copy.LinkAllMakes}{" "}<Icon name="right" />
-            </Link>
+          <div className="brands-head">
+            <span className="tag">{copy.spanShopByMake}</span>
+            <h2>{copy.brandsTitle}</h2>
+            <p className="brands-sub">{copy.brandsSubtitle}</p>
+            <p className="brands-text">{copy.brandsText}</p>
           </div>
         </div>
         <div className="marquee">
@@ -243,6 +243,9 @@ export default async function HomePage() {
               <BrandLink key={`${b.key}-2`} brand={b} hidden />
             ))}
           </div>
+        </div>
+        <div className="brands-all">
+          <Link href="/used-bikes" className="btn btn-ink">{copy.LinkAllMakes} <Icon name="right" /></Link>
         </div>
       </section>
 

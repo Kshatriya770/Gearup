@@ -6,10 +6,10 @@ export const contactCopy = {
     "spanContactUs": "Contact us",
     "h1TalkTo": "Talk to",
     "emARealPerson": "a real person",
-    "pQuestionsAboutABikeFinanceOrDeliveryCallWhatsApp": "Questions about a bike, finance or delivery? Call, WhatsApp or send a message. You will get a straight answer from someone who knows the bike.",
+    "pQuestionsAboutABikeFinanceOrDeliveryCallWhatsApp": "Questions about a bike, finance or delivery? Call, WhatsApp or send a message. Our team will be happy to help.",
     "spanShowroomEnquiries": "Showroom enquiries",
     "aCallNow": "Call now",
-    "aWhatsApp": "WhatsApp"
+    "aWhatsApp": "WhatsApp us"
   },
   "Page information": {
     "bCallUs": "Call us",

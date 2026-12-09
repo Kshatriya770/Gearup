@@ -1559,3 +1559,85 @@ form[aria-busy=true]{opacity:.7;pointer-events:none}
 @media(max-width:360px){.bike-card-specs ul:last-child li{padding-inline:5px;gap:4px;font-size:11.5px}}
 
 .screen-reader-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Rahim's edits, 9 Dec: stock page */
+.wrap-stock{max-width:1560px}
+.wrap-stock .listing{grid-template-columns:260px minmax(0,1fr)}
+.toolbar{justify-content:flex-end}
+.lgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.lgrid .bc .im{aspect-ratio:4/3}
+.lgrid .bc .bd{padding:12px 14px 14px}
+.lgrid .bc h3{font-size:23px}
+.lgrid .bc h3 small{font-size:15px}
+.lgrid .bc .heart{width:40px;height:40px;border-radius:10px}
+.lgrid .bc .heart svg{width:21px;height:21px}
+.lgrid .bike-card-specs{margin:10px 0 14px;gap:5px}
+.lgrid .bike-card-specs ul{gap:5px}
+.lgrid .bike-card-specs li{font-size:12px;padding:4px 8px}
+.lgrid .bike-card-specs li svg{width:13px;height:13px}
+.lgrid .bike-card-prices{padding-bottom:12px;gap:10px}
+.lgrid .bike-card-prices strong{font-size:30px;letter-spacing:-1px}
+.lgrid .bike-card-prices small{font-size:12px}
+.lgrid .bike-card-actions .btn{min-height:42px;font-size:17px;padding:8px 12px}
+/* Card hovers: darker red for finance, green for reserve, no photo zoom */
+.bike-card-actions .btn-red:hover{background:#a3080e;color:#fff}
+.bike-card-actions .btn-ink:hover{background:#16a34a;color:#fff}
+.bc:hover .im img{transform:none}
+a.bike-card-monthly{display:block;color:var(--red);transition:color .15s}
+a.bike-card-monthly:hover,a.bike-card-monthly:focus-visible{color:#09090b}
+a.bike-card-monthly:hover small{text-decoration:underline}
+/* Part-exchange tile with a bike in the space */
+.promo-tile{min-height:100%}
+.promo-tile .promo-tile-bike{display:block;width:108%;max-width:none;margin:8px -4% 12px;flex:1;min-height:0;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+/* List view: photo fills the whole card height, part-exchange tile becomes one large banner */
+.lgrid .bc.bc-list{align-items:stretch}
+.lgrid .bc.bc-list .im{aspect-ratio:auto;height:100%;min-height:260px;border-radius:var(--r) 0 0 var(--r)}
+.lgrid.is-list .promo-tile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto;align-items:center;column-gap:28px;padding:34px 34px 30px;min-height:300px}
+.lgrid.is-list .promo-tile>div{grid-column:1;grid-row:1}
+.lgrid.is-list .promo-tile h3{font-size:52px}
+.lgrid.is-list .promo-tile>.btn{grid-column:1;grid-row:2;justify-self:start;margin-top:18px}
+.lgrid.is-list .promo-tile .promo-tile-bike{grid-column:2;grid-row:1/3;width:100%;margin:0;max-height:260px}
+@media(max-width:640px){
+  .lgrid .bc.bc-list .im{height:auto;min-height:0;aspect-ratio:1;border-radius:8px}
+  .lgrid.is-list .promo-tile{grid-template-columns:1fr;min-height:0}
+  .lgrid.is-list .promo-tile .promo-tile-bike{grid-column:1;grid-row:auto;max-height:180px}
+  .lgrid.is-list .promo-tile>.btn{grid-row:auto}
+  .lgrid.is-list .promo-tile h3{font-size:36px}
+}
+/* GearUp frame laid over clean photos (card + big gallery picture only) */
+.bc .im .photo-frame,.gal-main .photo-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;transform:none!important;opacity:1!important}
+.gal-main .gal-open{position:relative}
+/* Detailed pictures: one row of four with arrows and the red scroll bar; captions get room underneath */
+.pg-strip{margin-top:4px}
+.pg-track{align-items:flex-start;padding-bottom:12px}
+.pg-track .pg-item{flex:0 0 calc((100% - 24px) / 4);scroll-snap-align:start;min-width:0}
+.pg-track .pg-cap{min-height:2.6em;overflow-wrap:anywhere}
+.pg-strip .ts-nav{top:calc(50% - 30px)}
+@media (max-width:640px){.pg-track .pg-item{flex-basis:calc((100% - 8px) / 2)}}
+/* Footer (Rahim, 9 Dec): Email us button, white social icons under About GearUp, company line in red */
+.ftr-acts .btn-email{background:#fff;color:var(--ink)}
+.ftr-acts .btn-email:hover{background:var(--red);color:#fff}
+.ftr .socials{gap:12px;margin-top:14px}
+.ftr .socials a{width:40px;height:40px;background:#fff;color:var(--ink)}
+.ftr .socials a:hover{background:var(--red);color:#fff}
+.ftr .socials svg{width:20px;height:20px}
+.legal .legal-line{color:var(--red);font-weight:700}
+.alertform .alert-done{color:#09090b;font-weight:600}
+/* Shop by make (Rahim, 9 Dec): real logos, open row like Superbike Factory, heading text above */
+.brandsec{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.brands-head{text-align:center;max-width:860px;margin:0 auto 26px}
+.brands-head .tag{margin-bottom:12px}
+.brands-head h2{font-family:var(--disp);font-weight:400;text-transform:uppercase;font-size:44px;line-height:1;letter-spacing:.01em}
+.brands-head .brands-sub{font-family:var(--disp);text-transform:uppercase;font-size:34px;line-height:1.05;margin-top:4px}
+.brands-head .brands-text{font-size:15px;color:#46464c;margin-top:12px}
+.mq-track{gap:56px;align-items:center;padding:14px 0 22px}
+@keyframes mq{to{transform:translateX(calc(-50% - 28px))}}
+.mq-track a,.mq-track a:hover{width:auto;height:84px;background:none;border:0;box-shadow:none;padding:0 4px;transform:none}
+.mq-track img{height:52px;max-height:none;max-width:200px;width:auto;object-fit:contain}
+.mq-track img.bl-bmw,.mq-track img.bl-ducati,.mq-track img.bl-harley,.mq-track img.bl-triumph,.mq-track img.bl-lexmoto{height:70px}
+.mq-track img.bl-honda,.mq-track img.bl-suzuki,.mq-track img.bl-kawasaki,.mq-track img.bl-keeway{height:34px}
+.mq-track img.bl-yamaha,.mq-track img.bl-royalenfield,.mq-track img.bl-vespa{height:40px}
+.mq-track a:hover img{transform:scale(1.07)}
+.brands-all{text-align:center;margin-top:10px}
+.brands-all .btn{border-radius:999px;height:44px;padding:0 24px;font-size:15px}
+@media (max-width:640px){.brands-head h2{font-size:34px}.brands-head .brands-sub{font-size:24px}.mq-track{gap:36px}.mq-track img{height:40px}}

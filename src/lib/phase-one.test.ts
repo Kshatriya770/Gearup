@@ -41,7 +41,7 @@ test('valuation handoff preserves registration and comma-separated mileage for t
   assert.deepEqual(valuationPrefill({ registration: ['yt20 ocs', 'ignore'], mileage: '-50' }), { registration: 'YT20 OCS', mileage: '', condition: '' });
   assert.equal(valuationPrefill({ mileage: '999999999' }).mileage, '');
   const partExchange = new URL(valuationHref('/part-exchange', 'YT20 OCS', '8,500', 'Needs work'), 'https://gearup.test');
-  assert.equal(partExchange.hash, '#details');
+  assert.equal(partExchange.pathname, '/part-exchange/valuation');
   assert.equal(valuationPrefill(Object.fromEntries(partExchange.searchParams)).condition, 'Needs work');
   assert.equal(valuationPrefill({ condition: '<script>unrecognised</script>' }).condition, '');
 });

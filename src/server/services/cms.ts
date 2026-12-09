@@ -22,7 +22,9 @@ export async function getBusiness(fresh = false): Promise<Business> {
   return {
     ...defaultBusiness,
     ...saved,
-    socials: { ...defaultBusiness.socials, ...(saved.socials ?? {}) },
+    socials: Object.fromEntries(
+      Object.entries(defaultBusiness.socials).map(([k, v]) => [k, saved.socials?.[k as keyof Business['socials']] || v]),
+    ) as Business['socials'],
     trustpilot: { ...defaultBusiness.trustpilot, ...(saved.trustpilot ?? {}) },
   };
 }

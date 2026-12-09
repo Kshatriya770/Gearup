@@ -17,5 +17,6 @@ export function valuationHref(path: '/part-exchange' | '/sell-your-bike', regist
   if (values.registration) query.set('registration', values.registration);
   if (values.mileage) query.set('mileage', values.mileage);
   if (values.condition) query.set('condition', values.condition);
-  return `${path}${query.size ? `?${query}` : ''}#${path === '/part-exchange' ? 'details' : 'value'}`;
+  if (path === '/part-exchange') return `/part-exchange/valuation${query.size ? `?${query}` : ''}`;
+  return `${path}${query.size ? `?${query}` : ''}#value`;
 }

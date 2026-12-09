@@ -6,9 +6,9 @@ import { monthlyPayment } from '@/lib/format';
 import type { Bike } from '@/types';
 import { BikeCard } from './BikeCard';
 
-const PER_PAGE = 8;
-/** Keep the first two rows focused on bikes before the part-exchange tile. */
-const PROMO_AFTER = 4;
+const PER_PAGE = 12;
+/** The part-exchange tile closes the second row of three on page 1. */
+const PROMO_AFTER = 5;
 
 const sorts = {
   new: { label: 'Newest arrivals', fn: () => 0 },
@@ -46,9 +46,9 @@ export function BikeListing({ bikes, filters, promo, applied = [], filterKey }: 
 
       <div>
         <div className="toolbar" ref={toolbar}>
-          <b>
+          <span className="screen-reader-only" aria-live="polite">
             {bikes.length} {bikes.length === 1 ? 'bike' : 'bikes'}
-          </b>
+          </span>
           <div className="tr">
             <button className="btn btn-ink mfilter" type="button" style={{ height: 44 }} onClick={() => setFiltersOpen((o) => !o)}>
               <Icon name="filter" />

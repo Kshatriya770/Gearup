@@ -58,7 +58,10 @@ export default async function FaqPage() {
 <a href="#warranty">{copy.aWarrantyReturns}<i>{counts.warranty}</i></a>
 <a href="#workshop">{copy.aWorkshop2}<i>{counts.workshop}</i></a>
 <a href="#accessories">{copy.aAccessoriesOrders}<i>{counts.accessories}</i></a>
-<div className="stuck"><b>{copy.bStillStuck}</b><p>{copy.pTalkToARealPersonMondayToSaturday}</p><Link href="/contact" className="btn btn-red">{copy.LinkContactUs}</Link></div>
+<div className="stuck faq-bikes-box">
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/assets/images/cutouts/kawasaki-z900.webp" alt="" />
+<b>Find your next bike</b><p>Checked, prepared and ready to ride, with nationwide delivery.</p><Link href="/used-bikes" className="btn btn-red">Browse bikes</Link></div>
 </nav>
 <div>
 <div className="fgrp" id="buying">
@@ -96,12 +99,32 @@ export default async function FaqPage() {
 </div>
 </div>
 </section>
+<section className="faq-bike-strip" aria-label="Browse bikes by style">
+<div className="wrap">
+{[
+  ['sports', 'Sportsbike', 'styles/sportsbike.webp'],
+  ['naked', 'Naked', 'cutouts/kawasaki-z900.webp'],
+  ['adventure', 'Adventure', 'styles/adventure.webp'],
+  ['cruiser', 'Cruiser', 'styles/cruiser.webp'],
+  ['classic', 'Classic', 'cutouts/triumph-bonneville.webp'],
+  ['tourer', 'Tourer', 'styles/tourer.webp'],
+  ['scooter', 'Scooter', 'styles/scooter-moped.webp'],
+  ['enduro', 'Enduro', 'styles/enduro.webp'],
+].map(([key, label, img]) => (
+  <Link key={key} href={`/used-bikes?style=${key}`} title={label}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={`/assets/images/${img}`} alt="" loading="lazy" />
+    <span>{label}</span>
+  </Link>
+))}
+</div>
+</section>
 <section className="sec paper">
 <div className="wrap">
 <div className="sh"><div><span className="tag">{copy.spanContact}</span><h2 className="disp">{copy.h2CanTFind}{" "}<em>{copy.emYourAnswer}</em></h2><p>{copy.pTalkToARealPersonAtTheShowroomQuote}</p></div><Link href="/contact" className="btn btn-red">{copy.LinkContactPage}{" "}<Icon name="right" /></Link></div>
 <div className="cblocks">
 <Link href="/contact" className="cblock"><span className="ic"><Icon name="phone" /></span><div><b>{copy.bCallUs}</b><span>{biz.phone}</span><span>{copy.spanMondayToSaturdaySeeHoursBelow}</span></div></Link>
-<Link href="/contact" className="cblock"><span className="ic"><Icon name="chat" /></span><div><b>{copy.bWhatsApp}</b><span>{copy.spanMessageUsAnyTime}</span><span>{copy.spanWeReplyInOpeningHours}</span></div></Link>
+<Link href="/contact" className="cblock"><span className="ic"><Icon name="wa" /></span><div><b>{copy.bWhatsApp}</b><span>{copy.spanMessageUsAnyTime}</span><span>{copy.spanWeReplyInOpeningHours}</span></div></Link>
 <Link href="/contact" className="cblock"><span className="ic"><Icon name="mail" /></span><div><b>{copy.bEmail}</b><span>{biz.email}</span><span>{copy.spanForOrdersQuoteGUNumber}</span></div></Link>
 </div>
 </div>

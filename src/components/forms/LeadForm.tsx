@@ -46,7 +46,7 @@ function collect(form: HTMLFormElement) {
   const seen = new Set<string>();
   form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea').forEach((c) => {
     const type = c instanceof HTMLInputElement ? c.type : '';
-    if (c.disabled || ['file', 'hidden', 'submit', 'password'].includes(type) || c.name === 'website' || c.hasAttribute('data-form-ignore')) return;
+    if (c.disabled || ['file', 'hidden', 'submit', 'password'].includes(type) || c.name === 'gu_hp_ref' || c.hasAttribute('data-form-ignore')) return;
     if (type === 'radio') {
       if (seen.has(c.name)) return;
       seen.add(c.name);
@@ -138,7 +138,7 @@ export function LeadForm({
         sourcePage: pathname,
         bikeSlug: bikeSlug || undefined,
         marketingConsent: data.consent,
-        website: (form.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '',
+        website: (form.elements.namedItem('gu_hp_ref') as HTMLInputElement | null)?.value ?? '',
       };
       const photoInput = form.elements.namedItem('photos');
       const files = photoInput instanceof HTMLInputElement ? Array.from(photoInput.files ?? []) : [];
@@ -182,7 +182,7 @@ export function LeadForm({
     <form className={className} id={id} onSubmit={onSubmit} onChange={onChange} data-react="1" aria-busy={state === 'sending'}>
       {children}
       {state === 'sending' && <p role="status">Sending your enquiry and any selected photos…</p>}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      <input type="text" name="gu_hp_ref" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" aria-hidden="true" className="hp" />
       {error && (
         <p className="ferr" role="alert">
           {error}

@@ -178,6 +178,8 @@ export default async function UsedBikesPage({ searchParams }: Props) {
         <h3>{copy.promoHeading}</h3>
         <p>{copy.promoText}</p>
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="promo-tile-bike" src="/assets/images/cutouts/kawasaki-z900.webp" alt="" loading="lazy" />
       <Link href="/part-exchange" className="btn btn-white">
         {copy.promoButton} <Icon name="right" />
       </Link>
@@ -222,7 +224,7 @@ export default async function UsedBikesPage({ searchParams }: Props) {
       </section>
 
       <section className="sec" style={{ paddingTop: 40 }}>
-        <div className="wrap">
+        <div className="wrap wrap-stock">
           <nav className="ntabs" aria-label="Bike condition">
             <Link href={toggleHref(sp, 'condition')} scroll={false} aria-current={!f.condition ? 'page' : undefined} className={!f.condition ? 'on' : undefined}>All bikes{" "}<i>{usedCount + newCount}</i>
             </Link>

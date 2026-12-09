@@ -26,7 +26,10 @@ export const homeCopy = {
     "spanToReserveOnline": "To reserve online",
     "smallTakenOffThePriceOfTheBike": "Taken off the price of the bike",
     "spanShopByMake": "Shop by make",
-    "LinkAllMakes": "All makes"
+    "LinkAllMakes": "Browse all makes",
+    "brandsTitle": "GearUp Motorcycles",
+    "brandsSubtitle": "Quality motorbikes from the makes you trust",
+    "brandsText": "We stock all makes, models and sizes. From scooters and learner-legal 125s to naked, sports and adventure bikes."
   },
   "Fresh on the forecourt": {
     "spanJustArrived": "Just arrived",

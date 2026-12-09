@@ -153,7 +153,7 @@ export function PhotoManager({ bikeId, kind, photos }: { bikeId: string; kind: K
           <input type="checkbox" checked={frame} onChange={(e) => setFrame(e.target.checked)} />
           <span>
             <b>Add GearUp frame</b> to new photos (logo top right, “Nationwide delivery / Apply now for finance” bar along the bottom). Photos are
-            saved 4:3.
+            saved 4:3. The website shows the frame on the listing card and the big picture only; thumbnails and full-screen view show the clean photo.
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/brand/photo-frame.png" alt="" className="adm-frame-prev" />

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Lightbox, type LightboxItem } from '@/components/bikes/Lightbox';
+import { FRAME_SRC, hasLiveFrame } from '@/lib/photo-frame';
 
 type Photo = { src: string; label: string };
 
@@ -109,6 +110,8 @@ export function BikeGallery({ photos, alt, badge, video }: { photos: Photo[]; al
         <button type="button" className="gal-open" aria-label="View photo full size" onClick={() => setViewer(curRef.current)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mainSrc} alt={`${alt}, ${photos[cur]?.label.toLowerCase()}`} className={fading ? 'fade' : undefined} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {hasLiveFrame(mainSrc) && <img className="photo-frame" src={FRAME_SRC} alt="" aria-hidden="true" />}
           <span className="gal-zoom" aria-hidden="true">
             <Icon name="search" />
           </span>

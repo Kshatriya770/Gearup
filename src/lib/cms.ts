@@ -28,7 +28,14 @@ export const defaultBusiness: Business = {
     ['Sunday', 'Closed'],
   ],
   promos: ['Reserve any bike online for £99', 'Nationwide UK delivery', '30-day warranty on every bike', '14-day money back guarantee'],
-  socials: { facebook: '', instagram: '', tiktok: '', youtube: '', x: '' },
+  // Supplied by Rahim, 9 Dec. Staff can change them in Business details; a blank saved value falls back here.
+  socials: {
+    facebook: 'https://www.facebook.com/profile.php?id=61555874856443',
+    instagram: 'https://www.instagram.com/gearup__motorcycles/',
+    tiktok: '',
+    youtube: 'https://www.youtube.com/@GearUp_Motorcycles/videos',
+    x: '',
+  },
   trustpilot: { rating: 4.2, count: 22, url: '' },
 };
 
