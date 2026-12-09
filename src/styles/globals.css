@@ -1566,19 +1566,19 @@ form[aria-busy=true]{opacity:.7;pointer-events:none}
 .toolbar{justify-content:flex-end}
 .lgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .lgrid .bc .im{aspect-ratio:4/3}
-.lgrid .bc .bd{padding:12px 14px 14px}
-.lgrid .bc h3{font-size:23px}
-.lgrid .bc h3 small{font-size:15px}
-.lgrid .bc .heart{width:40px;height:40px;border-radius:10px}
-.lgrid .bc .heart svg{width:21px;height:21px}
-.lgrid .bike-card-specs{margin:10px 0 14px;gap:5px}
-.lgrid .bike-card-specs ul{gap:5px}
-.lgrid .bike-card-specs li{font-size:12px;padding:4px 8px}
-.lgrid .bike-card-specs li svg{width:13px;height:13px}
-.lgrid .bike-card-prices{padding-bottom:12px;gap:10px}
-.lgrid .bike-card-prices strong{font-size:30px;letter-spacing:-1px}
-.lgrid .bike-card-prices small{font-size:12px}
-.lgrid .bike-card-actions .btn{min-height:42px;font-size:17px;padding:8px 12px}
+.bc:not(.big) .bd{padding:12px 14px 14px}
+.bc:not(.big) h3{font-size:23px}
+.bc:not(.big) h3 small{font-size:15px}
+.bc:not(.big) .heart{width:40px;height:40px;border-radius:10px}
+.bc:not(.big) .heart svg{width:21px;height:21px}
+.bc:not(.big) .bike-card-specs{margin:10px 0 14px;gap:5px}
+.bc:not(.big) .bike-card-specs ul{gap:5px}
+.bc:not(.big) .bike-card-specs li{font-size:12px;padding:4px 8px}
+.bc:not(.big) .bike-card-specs li svg{width:13px;height:13px}
+.bc:not(.big) .bike-card-prices{padding-bottom:12px;gap:10px}
+.bc:not(.big) .bike-card-prices strong{font-size:30px;letter-spacing:-1px}
+.bc:not(.big) .bike-card-prices small{font-size:12px}
+.bc:not(.big) .bike-card-actions .btn{min-height:42px;font-size:17px;padding:8px 12px}
 /* Card hovers: darker red for finance, green for reserve, no photo zoom */
 .bike-card-actions .btn-red:hover{background:#a3080e;color:#fff}
 .bike-card-actions .btn-ink:hover{background:#16a34a;color:#fff}
@@ -1641,3 +1641,6 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .brands-all{text-align:center;margin-top:10px}
 .brands-all .btn{border-radius:999px;height:44px;padding:0 24px;font-size:15px}
 @media (max-width:640px){.brands-head h2{font-size:34px}.brands-head .brands-sub{font-size:24px}.mq-track{gap:36px}.mq-track img{height:40px}}
+
+/* Home and part-exchange stock rows use the same compact cards */
+.stock{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}

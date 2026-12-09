@@ -128,7 +128,8 @@ export default async function HomePage() {
   ];
   const tp = biz.trustpilot;
   const tpStars = { full: Math.floor(tp.rating), half: tp.rating % 1 >= 0.5 };
-  const featured = bikes.filter((b) => b.featured).slice(0, 5);
+  // Two full rows of three: featured bikes first, topped up with the rest of the stock.
+  const featured = [...bikes.filter((b) => b.featured), ...bikes.filter((b) => !b.featured)].slice(0, 6);
 
   return (
     <>
@@ -212,8 +213,8 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="stock">
-            {featured.map((bike, i) => (
-              <BikeCard key={bike.slug} bike={bike} big={i === 0} />
+            {featured.map((bike) => (
+              <BikeCard key={bike.slug} bike={bike} />
             ))}
           </div>
           <div className="stock-note">
