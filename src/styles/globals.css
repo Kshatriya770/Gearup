@@ -1644,3 +1644,20 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 
 /* Home and part-exchange stock rows use the same compact cards */
 .stock{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+/* Compact cards, proportioned like the Bigmoto reference (about 1.5x taller than wide) */
+.bc:not(.big) .bd{padding:10px 12px 12px}
+.bc:not(.big) h3{font-size:22px;line-height:1.05}
+.bc:not(.big) h3 small{font-size:13px;margin-bottom:1px}
+.bc:not(.big) .heart{width:36px;height:36px;border-radius:9px}
+.bc:not(.big) .heart svg{width:19px;height:19px}
+.bc:not(.big) .bike-card-specs{margin:8px 0 10px;gap:4px}
+.bc:not(.big) .bike-card-specs ul{gap:4px}
+.bc:not(.big) .bike-card-specs li{font-size:11.5px;padding:3px 7px;gap:4px}
+.bc:not(.big) .bike-card-specs li svg{width:12px;height:12px}
+.bc:not(.big) .bike-card-prices{padding-bottom:10px;gap:8px}
+.bc:not(.big) .bike-card-prices strong{font-size:26px}
+.bc:not(.big) .bike-card-prices small{font-size:11.5px;margin-top:2px}
+.bc:not(.big) .bike-card-actions{gap:6px}
+.bc:not(.big) .bike-card-actions .btn{min-height:38px;font-size:16px;padding:6px 10px;border-radius:9px}
+.lgrid:not(.is-list) .promo-tile{min-height:0}
+.lgrid:not(.is-list) .promo-tile .promo-tile-bike{flex:1 1 0;min-height:120px;height:0;max-height:none}

@@ -37,9 +37,9 @@ export function BikeCard({ bike, big = false, list = false }: { bike: Bike; big?
   const href = bikeHref(bike);
   const reserved = bike.status === 'reserved';
   const financeHref = `/finance?bike=${encodeURIComponent(bike.slug)}#apply`;
+  // One flowing row of specs keeps the card compact, like the Bigmoto reference (Rahim, 9 Dec).
   const specRows = [
-    [String(bike.year), `${bike.mileage.toLocaleString('en-GB')} miles`, `${bike.engineCc} cc`],
-    [transmissionLabel(bike.gearbox), bike.colour, bike.fuel].filter((value): value is string => Boolean(value)),
+    [String(bike.year), `${bike.mileage.toLocaleString('en-GB')} miles`, `${bike.engineCc} cc`, transmissionLabel(bike.gearbox), bike.colour, bike.fuel].filter((value): value is string => Boolean(value)),
   ];
 
   return (
