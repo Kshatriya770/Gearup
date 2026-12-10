@@ -233,7 +233,6 @@ export default async function HomePage() {
       <section className="sec brandsec">
         <div className="wrap">
           <div className="brands-head">
-            <span className="tag">{copy.spanShopByMake}</span>
             <h2>{copy.brandsTitle}</h2>
             <p className="brands-sub">{copy.brandsSubtitle}</p>
             <p className="brands-text">{copy.brandsText}</p>

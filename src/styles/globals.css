@@ -1633,7 +1633,7 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .ftr .socials a{width:40px;height:40px;background:#fff;color:var(--ink)}
 .ftr .socials a:hover{background:var(--red);color:#fff}
 .ftr .socials svg{width:20px;height:20px}
-.legal .legal-line{color:var(--red);font:inherit;margin-left:8px}
+.legal .legal-line{color:inherit;font:inherit;margin-left:6px}
 .alertform .alert-done{color:#09090b;font-weight:600}
 /* Shop by make (Rahim, 9 Dec): real logos, open row like Superbike Factory, heading text above */
 .brandsec{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}

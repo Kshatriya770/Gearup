@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { CookieConsent } from '@/components/layout/CookieConsent';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
@@ -14,7 +14,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <IconSprite />
-      <ScrollToTop />
+      <Suspense fallback={null}><ScrollToTop /></Suspense>
       <Header />
       <main>{children}</main>
       <Footer />

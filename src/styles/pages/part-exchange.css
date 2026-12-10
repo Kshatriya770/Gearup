@@ -130,7 +130,7 @@
 .px-reg-row .plate{display:flex}
 .px-reg-row .plate input{flex:1;min-width:0;width:100%}
 /* 10 Dec: hero kept clean; the bike lives in the roomier valuation band instead */
-.pg-part-exchange .pxh p.pxh-best{font-family:inherit;text-transform:none;font-size:18px;line-height:inherit;color:#fff;font-weight:600;margin-top:14px}
+.pg-part-exchange .pxh p.pxh-best{font-family:inherit;text-transform:none;font-size:18px;line-height:inherit;color:#fff;font-weight:400;margin-top:14px}
 .pg-part-exchange .pxh p.pxh-best+.lede{margin-top:4px}
 .pg-part-exchange .pxh .valbox .plate{border-radius:12px;overflow:hidden}
 .pg-part-exchange .px-cta{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;background:#0c0c0e;color:#fff;border-radius:var(--r);padding:48px 52px;overflow:hidden}
@@ -141,3 +141,4 @@
 .pg-part-exchange .px-cta-text .tag{background:var(--red);color:#fff}
 .pg-part-exchange .px-cta-bike{position:relative;z-index:1;width:100%;max-width:520px;justify-self:center;filter:drop-shadow(0 24px 28px rgba(0,0,0,.5))}
 @media (max-width:860px){.pg-part-exchange .px-cta{grid-template-columns:1fr;padding:34px 24px}.pg-part-exchange .px-cta::before{inset:auto 0 0 0;height:42%;clip-path:polygon(0 18%,100% 0,100% 100%,0 100%)}.pg-part-exchange .px-cta-bike{max-width:360px}}
+.pg-px-valuation .plate{border-radius:12px;overflow:hidden}

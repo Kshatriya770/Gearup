@@ -27,8 +27,8 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
   {
     title: 'Buy',
     links: [
-      { href: '/used-bikes?condition=used', label: 'Used bikes' },
-      { href: '/used-bikes?condition=new', label: 'New bikes' },
+      { href: '/used-bikes?condition=used', label: 'Used Bikes' },
+      { href: '/used-bikes?condition=new', label: 'New Bikes' },
       { href: '/finance', label: 'Finance' },
       { href: '/part-exchange', label: 'Part exchange' },
       { href: '/sell-your-bike', label: 'Sell your bike' },
