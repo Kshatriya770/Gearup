@@ -22,6 +22,7 @@ export async function getBusiness(fresh = false): Promise<Business> {
   return {
     ...defaultBusiness,
     ...saved,
+    legalLine: saved.legalLine?.trim() || defaultBusiness.legalLine,
     socials: Object.fromEntries(
       Object.entries(defaultBusiness.socials).map(([k, v]) => [k, saved.socials?.[k as keyof Business['socials']] || v]),
     ) as Business['socials'],

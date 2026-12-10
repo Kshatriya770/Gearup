@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { CookieConsent } from '@/components/layout/CookieConsent';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { IconSprite } from '@/components/ui/IconSprite';
 
 // Stock and CMS content are loaded at request time. Builds must not need a live
@@ -13,6 +14,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <IconSprite />
+      <ScrollToTop />
       <Header />
       <main>{children}</main>
       <Footer />

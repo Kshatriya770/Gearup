@@ -27,13 +27,11 @@ export default async function PartExchangePage({ searchParams }: { searchParams:
 
 <section className="phero pxh">
 <div className="slab" aria-hidden="true"></div>
-{/* eslint-disable-next-line @next/next/no-img-element */}
-<img className="pxh-bike" src="/assets/images/cutouts/kawasaki-z900.webp" alt="" aria-hidden="true" />
 <div className="wrap">
 <div>
 <div className="crumbs"><Link href="/">Home</Link><span className="s">/</span><span>Part-exchange</span></div>
 <h1 className="disp">{copy.heroHeading} <em>{copy.heroAccent}</em></h1>
-<p className="pxh-best">{copy.bestPrices}</p>
+<p className="lede pxh-best">{copy.bestPrices}</p>
 <p className="lede">{content.intro}</p>
 {content.body && <p style={{ whiteSpace: "pre-line" }}>{content.body}</p>}
 <div className="ticks">
@@ -84,8 +82,10 @@ export default async function PartExchangePage({ searchParams }: { searchParams:
 <section className="sec" id="details">
 <div className="wrap">
 <div className="px-cta">
-<div><span className="tag">{copy.valuationTag}</span><h2 className="disp">{copy.valuationHeading} <em>{copy.valuationAccent}</em></h2><p>{copy.valuationIntro}</p></div>
-<Link href={`/part-exchange/valuation${query.bike ? `?bike=${encodeURIComponent(String(query.bike))}` : ''}`} className="btn btn-red">Start my valuation <Icon name="right" /></Link>
+<div className="px-cta-text"><span className="tag">{copy.valuationTag}</span><h2 className="disp">{copy.valuationHeading} <em>{copy.valuationAccent}</em></h2><p>{copy.valuationIntro}</p>
+<Link href={`/part-exchange/valuation${query.bike ? `?bike=${encodeURIComponent(String(query.bike))}` : ''}`} className="btn btn-red">Start my valuation <Icon name="right" /></Link></div>
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img className="px-cta-bike" src="/assets/images/cutouts/kawasaki-z900.webp" alt="" loading="lazy" />
 </div>
 </div>
 </section>

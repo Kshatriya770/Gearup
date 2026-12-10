@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/Icon';
 import { footerNav } from '@/lib/navigation';
 import { getNavigation } from '@/server/services/navigation';
 import { site } from '@/lib/site';
-import { telHref, waHref, type Business } from '@/lib/cms';
+import { waHref, type Business } from '@/lib/cms';
 import { getBusiness } from '@/server/services/cms';
 import { CookieSettingsLink } from './CookieConsent';
 import { SocialLinks } from './SocialLinks';
@@ -27,17 +27,13 @@ export async function Footer({ business }: { business?: Business } = {}) {
             </span>
             <p className="blurb">{site.description}</p>
             <div className="ftr-acts">
-              <a href={telHref(biz.phone)} className="btn btn-red">
-                <Icon name="phone" />
-                {biz.phone}
+              <a href={`mailto:${biz.email}`} className="btn btn-email" title={biz.email}>
+                <Icon name="mail" />
+                Email us
               </a>
               <a href={wa} className="btn btn-wa" target="_blank" rel="noopener">
                 <Icon name="wa" />
                 WhatsApp us
-              </a>
-              <a href={`mailto:${biz.email}`} className="btn btn-email" title={biz.email}>
-                <Icon name="mail" />
-                Email us
               </a>
             </div>
             <p className="blurb">
@@ -81,7 +77,7 @@ export async function Footer({ business }: { business?: Business } = {}) {
         <div className="legal">
           <div className="wrap">
             <span>
-              © {new Date().getFullYear()} {site.name}.{biz.legalLine && <b className="legal-line"> {biz.legalLine}</b>}
+              © {new Date().getFullYear()} {site.name}.{biz.legalLine && <span className="legal-line"> {biz.legalLine}</span>}
             </span>
             <span>
               <Link href="/legal">Legal &amp; policies</Link> · <CookieSettingsLink />

@@ -29,18 +29,24 @@ export function generateMetadata(): Promise<Metadata> {
 
 const brands: { key: string; name: string; logo: string }[] = [
   { key: 'lexmoto', name: 'Lexmoto', logo: 'lexmoto.svg' },
-  { key: 'honda', name: 'Honda', logo: 'honda.svg' },
+  { key: 'honda', name: 'Honda', logo: 'honda.webp' },
   { key: 'yamaha', name: 'Yamaha', logo: 'yamaha.svg' },
-  { key: 'kawasaki', name: 'Kawasaki', logo: 'kawasaki.svg' },
+  { key: 'kawasaki', name: 'Kawasaki', logo: 'kawasaki.webp' },
   { key: 'triumph', name: 'Triumph', logo: 'triumph.svg' },
   { key: 'vespa', name: 'Vespa', logo: 'vespa.svg' },
-  { key: 'keeway', name: 'Keeway', logo: 'keeway.svg' },
+  { key: 'keeway', name: 'Keeway', logo: 'keeway.webp' },
   { key: 'bmw', name: 'BMW', logo: 'bmw.svg' },
   { key: 'suzuki', name: 'Suzuki', logo: 'suzuki.svg' },
   { key: 'ducati', name: 'Ducati', logo: 'ducati.svg' },
   { key: 'ktm', name: 'KTM', logo: 'ktm.svg' },
   { key: 'royalenfield', name: 'Royal Enfield', logo: 'royalenfield.svg' },
-  { key: 'harley', name: 'Harley-Davidson', logo: 'harley.svg' },
+  { key: 'harley', name: 'Harley-Davidson', logo: 'harley.webp' },
+  { key: 'aprilia', name: 'Aprilia', logo: 'aprilia.webp' },
+  { key: 'piaggio', name: 'Piaggio', logo: 'piaggio.webp' },
+  { key: 'benelli', name: 'Benelli', logo: 'benelli.webp' },
+  { key: 'sym', name: 'SYM', logo: 'sym.webp' },
+  { key: 'zontes', name: 'Zontes', logo: 'zontes.webp' },
+  { key: 'sinnis', name: 'Sinnis', logo: 'sinnis.webp' },
 ];
 
 
@@ -128,8 +134,7 @@ export default async function HomePage() {
   ];
   const tp = biz.trustpilot;
   const tpStars = { full: Math.floor(tp.rating), half: tp.rating % 1 >= 0.5 };
-  // Two full rows of three: featured bikes first, topped up with the rest of the stock.
-  const featured = [...bikes.filter((b) => b.featured), ...bikes.filter((b) => !b.featured)].slice(0, 6);
+  const featured = bikes.filter((b) => b.featured).slice(0, 5);
 
   return (
     <>
@@ -213,8 +218,8 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="stock">
-            {featured.map((bike) => (
-              <BikeCard key={bike.slug} bike={bike} />
+            {featured.map((bike, i) => (
+              <BikeCard key={bike.slug} bike={bike} big={i === 0} />
             ))}
           </div>
           <div className="stock-note">

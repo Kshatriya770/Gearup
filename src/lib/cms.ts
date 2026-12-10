@@ -21,7 +21,7 @@ export const defaultBusiness: Business = {
   whatsapp: '447440721478',
   email: 'sales@gearupmotorcycles.co.uk',
   address: '',
-  legalLine: '',
+  legalLine: 'Company No. 652893',
   hours: [
     ['Mon to Fri', '9:00 to 17:30'],
     ['Saturday', '9:00 to 16:00'],

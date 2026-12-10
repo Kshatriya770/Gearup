@@ -1,4 +1,18 @@
 @font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/assets/fonts/oswald.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/assets/fonts/manrope.woff2) format('woff2');
+}
+@font-face {
   font-family: 'Anton';
   font-style: normal;
   font-weight: 400;
@@ -1561,10 +1575,8 @@ form[aria-busy=true]{opacity:.7;pointer-events:none}
 .screen-reader-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Rahim's edits, 9 Dec: stock page */
-.wrap-stock{max-width:1560px}
-.wrap-stock .listing{grid-template-columns:260px minmax(0,1fr)}
 .toolbar{justify-content:flex-end}
-.lgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .lgrid .bc .im{aspect-ratio:4/3}
 .bc:not(.big) .bd{padding:12px 14px 14px}
 .bc:not(.big) h3{font-size:23px}
@@ -1615,13 +1627,13 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .pg-strip .ts-nav{top:calc(50% - 30px)}
 @media (max-width:640px){.pg-track .pg-item{flex-basis:calc((100% - 8px) / 2)}}
 /* Footer (Rahim, 9 Dec): Email us button, white social icons under About GearUp, company line in red */
-.ftr-acts .btn-email{background:#fff;color:var(--ink)}
-.ftr-acts .btn-email:hover{background:var(--red);color:#fff}
+.ftr-acts .btn-email{background:var(--red);color:#fff}
+.ftr-acts .btn-email:hover{background:#09090b;color:#fff}
 .ftr .socials{gap:12px;margin-top:14px}
 .ftr .socials a{width:40px;height:40px;background:#fff;color:var(--ink)}
 .ftr .socials a:hover{background:var(--red);color:#fff}
 .ftr .socials svg{width:20px;height:20px}
-.legal .legal-line{color:var(--red);font-weight:700}
+.legal .legal-line{color:var(--red);font:inherit;margin-left:8px}
 .alertform .alert-done{color:#09090b;font-weight:600}
 /* Shop by make (Rahim, 9 Dec): real logos, open row like Superbike Factory, heading text above */
 .brandsec{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -1642,8 +1654,6 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .brands-all .btn{border-radius:999px;height:44px;padding:0 24px;font-size:15px}
 @media (max-width:640px){.brands-head h2{font-size:34px}.brands-head .brands-sub{font-size:24px}.mq-track{gap:36px}.mq-track img{height:40px}}
 
-/* Home and part-exchange stock rows use the same compact cards */
-.stock{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 /* Compact cards, proportioned like the Bigmoto reference (about 1.5x taller than wide) */
 .bc:not(.big) .bd{padding:10px 12px 12px}
 .bc:not(.big) h3{font-size:22px;line-height:1.05}
@@ -1661,3 +1671,20 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .bc:not(.big) .bike-card-actions .btn{min-height:38px;font-size:16px;padding:6px 10px;border-radius:9px}
 .lgrid:not(.is-list) .promo-tile{min-height:0}
 .lgrid:not(.is-list) .promo-tile .promo-tile-bike{flex:1 1 0;min-height:120px;height:0;max-height:none}
+.px-cta .tag,.brands-head .tag{display:inline-block;font-family:var(--narrow);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;padding:5px 18px 5px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.px-cta .tag{background:var(--red)}
+/* 10 Dec: shop by make in the Superbike Factory style (Oswald headings, Manrope text, rounded rectangle button) */
+.brands-head h2,.brands-head .brands-sub{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.brands-head h2{font-size:40px;line-height:1.05}
+.brands-head .brands-sub{font-size:40px;line-height:1.05;margin-top:0}
+.brands-head .brands-text{font-family:"Manrope",Arial,sans-serif;font-size:15px;color:#2b2b30}
+.brands-all .btn{font-family:"Manrope",Arial,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;border-radius:10px;clip-path:none;height:44px;padding:0 22px;font-size:15px}
+@media (max-width:640px){.brands-head h2,.brands-head .brands-sub{font-size:28px}}
+/* 10 Dec: Rahim's own logos */
+.mq-track img.bl-honda,.mq-track img.bl-harley,.mq-track img.bl-sym{height:72px}
+.mq-track img.bl-kawasaki{height:56px}
+.mq-track img.bl-zontes{height:66px}
+.mq-track img.bl-keeway{height:32px}
+.mq-track img.bl-sinnis{height:26px}
+.mq-track img.bl-aprilia,.mq-track img.bl-piaggio,.mq-track img.bl-benelli{height:44px}
+@media (max-width:640px){.mq-track img.bl-honda,.mq-track img.bl-harley,.mq-track img.bl-sym{height:52px}.mq-track img.bl-keeway,.mq-track img.bl-sinnis{height:22px}}
