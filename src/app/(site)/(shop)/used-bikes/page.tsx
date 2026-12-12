@@ -50,6 +50,9 @@ function Option({ href, on, label, count }: { href: string; on: boolean; label: 
   );
 }
 
+/** Price (Max) dropdown: £2,000 to £20,000 in £1,000 steps, like Bigmoto. */
+const priceSteps = Array.from({ length: 19 }, (_, i) => (i + 2) * 1000);
+
 function Filters({ all, f, sp }: { all: Bike[]; f: Filters; sp: SearchParams }) {
   const makes = [...new Map(all.map((b) => [makeKey(b.make), b.make])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const styles = (Object.keys(styleLabels) as Bike['style'][]).filter((s) => all.some((b) => b.style === s));
@@ -66,39 +69,30 @@ function Filters({ all, f, sp }: { all: Bike[]; f: Filters; sp: SearchParams }) 
           Clear all
         </Link>
       </div>
-      <div className="fgroup">
-        <h4>Make</h4>
-        {makes.map(([key, name]) => (
-          <Option key={key} href={toggleHref(sp, 'make', key)} on={f.make.includes(key)} label={name} count={countBy(all, f, 'make', (b) => makeKey(b.make) === key)} />
-        ))}
-      </div>
-      <div className="fgroup">
-        <h4>Model</h4>
-        {models.map(([key, name]) => (
-          <Option key={key} href={toggleHref(sp, 'model', key)} on={f.model.includes(key)} label={name} count={countBy(all, f, 'model', (b) => modelKey(b.model) === key)} />
-        ))}
-      </div>
-      <div className="fgroup">
-        <h4>Style</h4>
-        {styles.map((s) => (
-          <Option key={s} href={toggleHref(sp, 'style', s)} on={f.style.includes(s)} label={styleLabels[s]} count={countBy(all, f, 'style', (b) => b.style === s)} />
-        ))}
-      </div>
-      <div className="fgroup">
-        <h4>Budget</h4>
-        <div className="two">
-          <FilterSelect name="min" label="Min £" options={[['2000', '£2,000'], ['4000', '£4,000'], ['6000', '£6,000'], ['8000', '£8,000']]} />
-          <FilterSelect name="max" label="Max £" options={[['3000', '£3,000'], ['5000', '£5,000'], ['8000', '£8,000'], ['12000', '£12,000'], ['20000', '£20,000']]} />
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <FilterSelect name="monthly" label="Max per month" options={[['100', 'Up to £100 a month'], ['150', 'Up to £150 a month'], ['200', 'Up to £200 a month'], ['300', 'Up to £300 a month']]} />
-        </div>
-      </div>
-      <div className="fgroup">
-        <h4>Engine size</h4>
-        {ccBands.map((band) => (
-          <Option key={band.key} href={toggleHref(sp, 'cc', band.key)} on={f.cc.includes(band.key)} label={band.label} count={countBy(all, f, 'cc', (b) => band.test(b.engineCc))} />
-        ))}
+      <div className="fgroup fdrops">
+        <FilterSelect
+          name="make"
+          label={`Any make (${countBy(all, f, 'make', () => true)})`}
+          clears={['model']}
+          options={makes.map(([key, name]) => [key, `${name} (${countBy(all, f, 'make', (b) => makeKey(b.make) === key)})`])}
+        />
+        <FilterSelect
+          name="model"
+          label={`Any model (${countBy(all, f, 'model', () => true)})`}
+          options={models.map(([key, name]) => [key, `${name} (${countBy(all, f, 'model', (b) => modelKey(b.model) === key)})`])}
+        />
+        <FilterSelect
+          name="style"
+          label={`Any style (${countBy(all, f, 'style', () => true)})`}
+          options={styles.map((s) => [s, `${styleLabels[s]} (${countBy(all, f, 'style', (b) => b.style === s)})`])}
+        />
+        <FilterSelect
+          name="cc"
+          label={`Any engine size (${countBy(all, f, 'cc', () => true)})`}
+          options={ccBands.map((band) => [band.key, `${band.label} (${countBy(all, f, 'cc', (b) => band.test(b.engineCc))})`])}
+        />
+        <FilterSelect name="max" label="Price (Max)" options={priceSteps.map((n) => [String(n), `To ${gbp(n)}`])} />
+        <FilterSelect name="monthly" label="Max per month" options={[['100', 'Up to £100 a month'], ['150', 'Up to £150 a month'], ['200', 'Up to £200 a month'], ['300', 'Up to £300 a month']]} />
       </div>
       <div className="fgroup">
         <h4>Licence</h4>
@@ -170,20 +164,10 @@ const quick: { label: string; key: string; value?: string }[] = [
 export default async function UsedBikesPage({ searchParams }: Props) {
   const copy = await getPageContent('stock');
   const promoTile = (
-    <div className="promo-tile">
-      <div>
-        <span className="lab" style={{ fontSize: 13 }}>
-          {copy.promoLabel}
-        </span>
-        <h3>{copy.promoHeading}</h3>
-        <p>{copy.promoText}</p>
-      </div>
+    <Link href="/part-exchange" className="promo-img stock-promo" aria-label={`${copy.promoLabel}: ${copy.promoHeading}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="promo-tile-bike" src="/assets/images/cutouts/kawasaki-z900.webp" alt="" loading="lazy" />
-      <Link href="/part-exchange" className="btn btn-white">
-        {copy.promoButton} <Icon name="right" />
-      </Link>
-    </div>
+      <img src="/assets/images/promos/whats-your-bike-worth.webp" alt="Part exchange. What's your bike worth? Use your current bike as the deposit on any of these. Value my bike" width={900} height={1172} loading="lazy" />
+    </Link>
   );
   const sp = await searchParams;
   const all = await getPublicBikes();

@@ -2,7 +2,7 @@ These terms apply when you buy a motorbike, reserve a motorbike online, or order
 
 ## 1. About us
 
-GearUp Motorcycles is a trading name of [Company legal name], a company registered in England and Wales under company number [Company number]. Our registered office is [Registered office address]. [VAT number: VAT number, if registered.]
+GearUp Motorcycles is the trading name of GearUp Motorcycles Limited, a company registered in England and Wales under company number 17168505. Our registered office is 66 Paul Street, London, EC2A 4NA. We are not registered for VAT.
 
 You can contact us by phone on 0744 072 1478, on WhatsApp, or by email at sales@gearupmotorcycles.co.uk.
 
@@ -14,7 +14,7 @@ Before sale, each bike has an HPI check, our 120-point inspection, an MOT where 
 
 Photos, specifications and descriptions are a guide. If something on a listing is wrong, we will tell you before you complete your purchase, and you can choose not to go ahead.
 
-Prices include VAT where it applies. If we make an obvious pricing mistake, we will contact you before taking any further payment, and you can cancel and get back anything you have paid.
+We are not registered for VAT, so no VAT is added to our prices. If we make an obvious pricing mistake, we will contact you before taking any further payment, and you can cancel and get back anything you have paid.
 
 ## 3. Reserving a bike online
 
@@ -23,16 +23,18 @@ You can reserve a bike by paying a £99 deposit online.
 - The bike comes off sale as soon as your payment is confirmed.
 - The £99 comes off the price of the bike.
 - If you do not complete payment within 30 minutes, the bike goes back on sale and you are not charged.
-- We hold the bike for you for [number] days from your reservation, or longer if we agree it with you.
+- We hold the bike for you for 2 weeks (14 days) from your reservation, or longer if we agree it with you.
 - The balance is due before you collect the bike or before we deliver it.
 
-Your £99 deposit is refunded in full if:
+Your £99 deposit is fully refundable if you cancel at any time within the 2 weeks. If the 2 weeks pass and you have not completed the purchase (and we have not agreed a longer hold with you), the deposit is non-refundable and the bike goes back on sale.
+
+We always refund the deposit in full if:
 
 - the bike fails our pre-sale checks;
 - we cannot supply the bike for any reason; or
-- you cancel within your cancellation rights in section 5.
+- the law gives you a right to a refund, such as your right to cancel a purchase made at a distance (section 5).
 
-[Rahim to confirm: what happens to the deposit if a customer cancels for another reason after the cancellation period.]
+See our [returns, refunds and cancellation policy](/legal/returns) for examples.
 
 ## 4. Paying the balance
 
@@ -42,15 +44,14 @@ You can pay by bank transfer, debit or credit card, or on finance, less any agre
 
 If you buy a bike without visiting us in person (for example, you reserve online and we deliver it), the law gives you the right to cancel within 14 days of receiving the bike, for any reason.
 
-If you are not happy with your bike, our 14-day money back guarantee lets you return it within 14 days of collection or delivery.
+Our 14-day money back guarantee covers motorbikes bought online or over the phone. To use it:
 
-To cancel or return a bike:
-
-- call or email us within the 14 days and tell us you want to cancel;
+- call or email us within the 14 days (by 5:30pm on the last day) and tell us you want to cancel;
+- do not ride the bike more than 30 miles from delivery or collection, and do not alter or modify it;
 - return the bike in the same condition, with all keys, the V5C logbook and the documents we gave you;
-- [Rahim to confirm: maximum mileage allowed, e.g. 250 miles, and who pays to collect the bike.]
+- you pay the cost of returning the bike to us.
 
-We refund what you paid within 14 days of getting the bike back. We may reduce the refund if the bike has been damaged, or used more than needed to check it, while it was with you.
+We refund what you paid within 14 days of getting the bike back. We deduct 42p for each mile over 30 miles, our reasonable costs of repairing any damage, and £200 until you return the V5C logbook. The full terms are in our [returns, refunds and cancellation policy](/legal/returns).
 
 ## 6. Warranty
 
@@ -58,17 +59,15 @@ Every bike comes with a 30-day warranty as standard, starting on the day you col
 
 Some bikes include longer cover free of charge (3, 6, 12 or 24 months). This is shown on the bike's badge and listing. You can also buy longer cover when you reserve or buy.
 
-Warranty cover is provided by [Warranty provider name]. The warranty booklet you receive sets out what is covered, the claim limits and what you need to do to keep the cover valid, such as servicing the bike on time.
+Warranty cover is provided by Warranty Solutions. The warranty booklet you receive sets out what is covered, the claim limits and what you need to do to keep the cover valid, such as servicing the bike on time.
 
 The warranty is in addition to your legal rights. It does not replace them.
 
 ## 7. Finance
 
-GearUp Motorcycles is a credit broker, not a lender. We introduce you to a limited number of lenders. [Rahim to confirm the lenders or finance broker used.]
+GearUp Motorcycles is not a lender. We introduce customers who want finance to a finance partner that is authorised and regulated by the Financial Conduct Authority (FCA). Our finance partner may introduce you to a limited number of lenders. We will give you our finance partner's name and FCA details before you apply.
 
 Finance is subject to status and affordability, and is available to UK residents aged 18 or over. We may receive commission from the lender for introducing you. This does not change the amount you pay.
-
-[FCA wording to confirm: Authorised and regulated by the Financial Conduct Authority, firm reference number [FRN].]
 
 ## 8. Part-exchange
 
@@ -88,10 +87,9 @@ The bike is your responsibility from the moment you collect it or it is handed o
 
 ## 10. Accessories orders
 
-- Prices are shown in the shop and include VAT where it applies.
+- Prices are shown in the shop. We are not registered for VAT, so no VAT is added.
 - UK postage is £4.99, or free on orders over £75. You can also collect from the showroom.
-- You can return unused items in their original packaging within 14 days of receiving them for a full refund. Please contact us first and quote your order number.
-- For hygiene reasons, we cannot accept returns of [items such as helmets, gloves or under-garments] once worn, unless they are faulty.
+- You can return items within 30 days of receiving them for a refund, as long as they are unused, in their original condition and in the same original packaging. This includes helmets and gloves. Please contact us first and quote your order number. You pay the cost of posting items back, unless they are faulty or we sent the wrong item.
 - If an item is faulty, contact us and we will repair, replace or refund it as the law requires.
 
 ## 11. Discount codes

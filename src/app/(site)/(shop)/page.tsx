@@ -1,13 +1,12 @@
 import { getPageContent } from '@/server/services/page-content';
 /* eslint-disable @next/next/no-img-element -- images are sized by the existing CSS */
 import type { Metadata } from 'next';
-import { getBanners, getBusiness, getReviews, pageMetadata } from '@/server/services/cms';
+import { getBusiness, getReviews, pageMetadata } from '@/server/services/cms';
 import { FaqList } from '@/components/cms/FaqList';
 import Link from 'next/link';
 import { BikeCard } from '@/components/bikes/BikeCard';
 import { FinanceSlider } from '@/components/finance/FinanceSlider';
 import { AlertForm } from '@/components/forms/AlertForm';
-import { HeroCarousel, type HeroSlide } from '@/components/home/HeroCarousel';
 import { SearchDock } from '@/components/home/SearchDock';
 import { ValuationSection } from '@/components/home/ValuationSection';
 import { Icon } from '@/components/ui/Icon';
@@ -15,7 +14,7 @@ import { RideIn, ScrollReveal } from '@/components/ui/ScrollReveal';
 import { Stars } from '@/components/ui/Stars';
 import { getPublicBikes } from '@/server/services/bikes';
 import { applyFilters, parseFilters } from '@/lib/bike-filters';
-import { gbp, monthlyPayment } from '@/lib/format';
+import { gbp } from '@/lib/format';
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/', {
@@ -98,24 +97,7 @@ const reviewDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', 
 
 export default async function HomePage() {
   const copy = await getPageContent('home');
-  const [bikes, biz, banners, reviews] = await Promise.all([getPublicBikes(), getBusiness(), getBanners('home_hero'), getReviews()]);
-  // Hero slides come from the CMS. A slide linked to a bike in stock shows that bike's live price.
-  const heroSlides: HeroSlide[] = banners
-    .filter((b) => b.imageUrl)
-    .map((b) => {
-      const bike = b.linkUrl?.startsWith('/used-bikes/') ? bikes.find((x) => `/used-bikes/${x.slug}` === b.linkUrl) : undefined;
-      return {
-        href: b.linkUrl || '/used-bikes',
-        // A slide linked to a bike with a cut-out shows the cut-out (no background), like the original design.
-        image: bike?.cutout ?? b.imageUrl!,
-        photo: !bike?.cutout && b.imageUrl!.includes('/bikes/'),
-        name: b.title,
-        kicker: b.subtitle ?? '',
-        price: bike ? gbp(bike.price) : undefined,
-        monthly: bike ? gbp(monthlyPayment(bike.price, 48), 2) : undefined,
-        warrantyMonths: bike?.badge?.kind === 'warranty' ? bike.badge.months : undefined,
-      };
-    });
+  const [bikes, biz, reviews] = await Promise.all([getPublicBikes(), getBusiness(), getReviews()]);
   const count = (query: Record<string, string>) => applyFilters(bikes, parseFilters(query)).length;
   const budgets = [
     ...[100, 150, 200].map(amount => ({ href: '/used-bikes?monthly=' + amount, small: copy.budgetUpTo, big: '£' + amount, note: `${copy.budgetMonthly} · ${count({ monthly: String(amount) })} ${copy.LinkBikes}`, learner: false })),
@@ -174,7 +156,11 @@ export default async function HomePage() {
               </span>
             </div>
           </div>
-          <HeroCarousel slides={heroSlides} />
+          {/* Rahim's landing page, 10 Dec: one big bike on the red slant instead of the photo carousel. */}
+          <div className="hero-bike" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/images/cutouts/yamaha-r1-red.webp" alt="" width={1400} height={1018} fetchPriority="high" />
+          </div>
         </div>
       </section>
 

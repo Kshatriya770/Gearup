@@ -58,10 +58,10 @@ export default async function FaqPage() {
 <a href="#warranty">{copy.aWarrantyReturns}<i>{counts.warranty}</i></a>
 <a href="#workshop">{copy.aWorkshop2}<i>{counts.workshop}</i></a>
 <a href="#accessories">{copy.aAccessoriesOrders}<i>{counts.accessories}</i></a>
-<div className="stuck faq-bikes-box">
+<Link href="/used-bikes" className="stuck promo-img faq-promo" aria-label="Find your next bike: browse bikes">
 {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/assets/images/cutouts/kawasaki-z900.webp" alt="" />
-<b>Find your next bike</b><p>Checked, prepared and ready to ride, with nationwide delivery.</p><Link href="/used-bikes" className="btn btn-red">Browse bikes</Link></div>
+<img src="/assets/images/promos/find-your-next-bike.webp" alt="Find your next bike. Checked, prepared and ready to ride, with nationwide delivery. Browse bikes" width={900} height={988} loading="lazy" />
+</Link>
 </nav>
 <div>
 <div className="fgrp" id="buying">

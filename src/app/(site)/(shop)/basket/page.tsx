@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const ship: [IconName, string, string, boolean][] = [
   ['truck', 'UK delivery', 'Tracked postage to any UK address, with the tracking number sent by text. £4.99, or free over £75.', true],
   ['home', 'Collect for free', 'Choose showroom collection at checkout. We will text you as soon as it is ready to pick up.', false],
-  ['left', 'Easy returns', 'Changed your mind? Send unused kit back in its original packaging within 14 days for a refund.', false],
+  ['left', 'Easy returns', 'Changed your mind? Send unused kit back in its original packaging within 30 days for a refund.', false],
   ['users', 'Sizing help', 'Not sure on helmet or boot size? Pop in for a fitting, or WhatsApp us your measurements first.', false],
 ];
 

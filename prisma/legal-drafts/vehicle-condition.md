@@ -24,7 +24,7 @@ If you would like to see anything more closely, ask us for extra photos, a walka
 - You can buy longer cover on most bikes when you reserve or buy.
 - The warranty starts on the day you collect the bike or we deliver it.
 
-Warranty cover is provided by [Warranty provider name]. Your warranty booklet sets out exactly what is covered, the claim limits and what you need to do to keep the cover valid.
+Warranty cover is provided by Warranty Solutions. Your warranty booklet sets out exactly what is covered, the claim limits and what you need to do to keep the cover valid.
 
 ## 4. What the warranty usually does not cover
 

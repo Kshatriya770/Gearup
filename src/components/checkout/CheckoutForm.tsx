@@ -174,8 +174,8 @@ export function CheckoutForm({ bike, me, deposit }: { bike?: CheckoutBike; me: M
               <input type="checkbox" name="terms" required />
               <span>
                 {bike
-                  ? 'I agree to the reservation terms. My deposit comes off the price of the bike and is refundable if the bike fails its pre-sale checks. '
-                  : 'I agree to the terms of sale. Unused kit can be returned within 14 days. '}
+                  ? 'I agree to the reservation terms. My deposit holds the bike for 2 weeks and comes off the price. It is fully refundable within those 2 weeks, and non-refundable after that if I do not complete the purchase. '
+                  : 'I agree to the terms of sale. Unused kit can be returned in its original packaging within 30 days. '}
                 See the{' '}
                 <Link href="/legal/terms" target="_blank">
                   terms of sale

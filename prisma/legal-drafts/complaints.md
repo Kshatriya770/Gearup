@@ -6,7 +6,7 @@ Contact us in whichever way suits you:
 
 - Phone: 0744 072 1478
 - Email: sales@gearupmotorcycles.co.uk
-- Post: [Registered office address]
+- Post: GearUp Motorcycles Limited, 66 Paul Street, London, EC2A 4NA
 
 Please give us your name, your order or registration number, what went wrong and what you would like us to do.
 
@@ -23,7 +23,7 @@ Please give us your name, your order or registration number, what went wrong and
 - Website: financial-ombudsman.org.uk
 - Phone: 0800 023 4567
 
-**Other complaints**: [Rahim to confirm if GearUp is a member of an alternative dispute resolution scheme, such as The Motor Ombudsman. If so, add its details here.] You can also get free advice from Citizens Advice on 0808 223 1133 or at citizensadvice.org.uk.
+**Other complaints**: You can get free advice from Citizens Advice on 0808 223 1133 or at citizensadvice.org.uk.
 
 ## Your legal rights
 
