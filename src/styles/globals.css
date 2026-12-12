@@ -1578,19 +1578,6 @@ form[aria-busy=true]{opacity:.7;pointer-events:none}
 .toolbar{justify-content:flex-end}
 .lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .lgrid .bc .im{aspect-ratio:4/3}
-.bc:not(.big) .bd{padding:12px 14px 14px}
-.bc:not(.big) h3{font-size:23px}
-.bc:not(.big) h3 small{font-size:15px}
-.bc:not(.big) .heart{width:40px;height:40px;border-radius:10px}
-.bc:not(.big) .heart svg{width:21px;height:21px}
-.bc:not(.big) .bike-card-specs{margin:10px 0 14px;gap:5px}
-.bc:not(.big) .bike-card-specs ul{gap:5px}
-.bc:not(.big) .bike-card-specs li{font-size:12px;padding:4px 8px}
-.bc:not(.big) .bike-card-specs li svg{width:13px;height:13px}
-.bc:not(.big) .bike-card-prices{padding-bottom:12px;gap:10px}
-.bc:not(.big) .bike-card-prices strong{font-size:30px;letter-spacing:-1px}
-.bc:not(.big) .bike-card-prices small{font-size:12px}
-.bc:not(.big) .bike-card-actions .btn{min-height:42px;font-size:17px;padding:8px 12px}
 /* Card hovers: darker red for finance, green for reserve, no photo zoom */
 .bike-card-actions .btn-red:hover{background:#a3080e;color:#fff}
 .bike-card-actions .btn-ink:hover{background:#16a34a;color:#fff}
@@ -1655,20 +1642,6 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 @media (max-width:640px){.brands-head h2{font-size:34px}.brands-head .brands-sub{font-size:24px}.mq-track{gap:36px}.mq-track img{height:40px}}
 
 /* Compact cards, proportioned like the Bigmoto reference (about 1.5x taller than wide) */
-.bc:not(.big) .bd{padding:10px 12px 12px}
-.bc:not(.big) h3{font-size:22px;line-height:1.05}
-.bc:not(.big) h3 small{font-size:13px;margin-bottom:1px}
-.bc:not(.big) .heart{width:36px;height:36px;border-radius:9px}
-.bc:not(.big) .heart svg{width:19px;height:19px}
-.bc:not(.big) .bike-card-specs{margin:8px 0 10px;gap:4px}
-.bc:not(.big) .bike-card-specs ul{gap:4px}
-.bc:not(.big) .bike-card-specs li{font-size:11.5px;padding:3px 7px;gap:4px}
-.bc:not(.big) .bike-card-specs li svg{width:12px;height:12px}
-.bc:not(.big) .bike-card-prices{padding-bottom:10px;gap:8px}
-.bc:not(.big) .bike-card-prices strong{font-size:26px}
-.bc:not(.big) .bike-card-prices small{font-size:11.5px;margin-top:2px}
-.bc:not(.big) .bike-card-actions{gap:6px}
-.bc:not(.big) .bike-card-actions .btn{min-height:38px;font-size:16px;padding:6px 10px;border-radius:9px}
 .lgrid:not(.is-list) .promo-tile{min-height:0}
 .lgrid:not(.is-list) .promo-tile .promo-tile-bike{flex:1 1 0;min-height:120px;height:0;max-height:none}
 .px-cta .tag,.brands-head .tag{display:inline-block;font-family:var(--narrow);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;padding:5px 18px 5px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
@@ -1688,3 +1661,30 @@ a.bike-card-monthly:hover small{text-decoration:underline}
 .mq-track img.bl-sinnis{height:26px}
 .mq-track img.bl-aprilia,.mq-track img.bl-piaggio,.mq-track img.bl-benelli{height:44px}
 @media (max-width:640px){.mq-track img.bl-honda,.mq-track img.bl-harley,.mq-track img.bl-sym{height:52px}.mq-track img.bl-keeway,.mq-track img.bl-sinnis{height:22px}}
+
+/* Stock sidebar: Make / Model / Style / Engine size / Price (Max) as stacked dropdowns (Bigmoto style) */
+.fgroup.fdrops{padding:6px 18px 10px}
+.fgroup.fdrops .sel{position:relative;border-bottom:1px solid var(--line)}
+.fgroup.fdrops .sel:last-child{border-bottom:0}
+.fgroup.fdrops .sel select{height:56px;border:0;border-radius:0;padding:0 30px 0 2px;font-size:15px;font-weight:700;color:var(--ink);background:transparent;cursor:pointer}
+.fgroup.fdrops .sel select:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.fgroup.fdrops .sel svg{bottom:auto;top:50%;transform:translateY(-50%);right:4px}
+
+/* Rahim's promo images (stock page tile, FAQ sidebar): no white border, breathing red glow */
+.promo-img{display:block;align-self:center;border-radius:22px;line-height:0;animation:promoGlow 3.2s ease-in-out infinite;transition:transform .2s ease}
+.promo-img img{display:block;width:100%;height:auto;border-radius:22px}
+.promo-img:hover{transform:translateY(-4px)}
+.promo-img:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+@keyframes promoGlow{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.22),0 0 0 rgba(225,20,27,0)}50%{box-shadow:0 14px 30px rgba(0,0,0,.26),0 0 34px rgba(225,20,27,.55)}}
+@media (prefers-reduced-motion:reduce){.promo-img{animation:none;box-shadow:0 12px 26px rgba(0,0,0,.22),0 0 22px rgba(225,20,27,.35)}}
+.lgrid.is-list .promo-img{max-width:420px;justify-self:center}
+.faq-promo{margin-top:18px;border-radius:18px}
+.faq-promo img{border-radius:18px}
+
+/* Home hero, Rahim's landing page (10 Dec): one big red R1 breaking out of the red slant */
+.hero .hero-bike{position:relative;display:flex;align-items:center;justify-content:center;align-self:center;margin-right:-4%}
+.hero .hero-bike img{display:block;width:112%;max-width:none;height:auto;margin-left:-6%;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
+@media (max-width:1100px){.hero .hero-bike img{width:100%;margin-left:0}}
+@media (max-width:900px){.hero .hero-bike{margin:10px auto 0;max-width:560px}}
+@media (max-width:640px){.lgrid{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media (max-width:900px){.hero .slab{height:330px;clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}}

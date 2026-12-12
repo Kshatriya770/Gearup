@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icon } from '@/components/ui/Icon';
 
 /** Dropdown filter on the listing (budget, year, mileage): changes one URL param. */
-export function FilterSelect({ name, label, options }: { name: string; label: string; options: [value: string, text: string][] }) {
+export function FilterSelect({ name, label, options, clears = [] }: { name: string; label: string; options: [value: string, text: string][]; clears?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -18,6 +18,7 @@ export function FilterSelect({ name, label, options }: { name: string; label: st
           const next = new URLSearchParams(params);
           if (e.target.value) next.set(name, e.target.value);
           else next.delete(name);
+          for (const c of clears) next.delete(c);
           const q = next.toString();
           router.push(q ? `${pathname}?${q}` : pathname, { scroll: false });
         }}

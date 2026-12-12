@@ -2,7 +2,7 @@ This insurance information notice explains the advertisements on the GearUp Moto
 
 ## 1. Who we are
 
-GearUp Motorcycles is operated by [Legal owner name]. Business status: [Company number if incorporated, or sole trader status]. Registered or business address: [Registered or business address].
+GearUp Motorcycles is operated by GearUp Motorcycles Limited. Company number: 17168505. Business address: 66 Paul Street, London, EC2A 4NA.
 
 For enquiries about our website, email [sales@gearupmotorcycles.co.uk](mailto:sales@gearupmotorcycles.co.uk) or telephone 0744 0721478.
 

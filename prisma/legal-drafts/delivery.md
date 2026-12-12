@@ -9,7 +9,7 @@ Please bring your driving licence, proof of insurance from the collection date a
 ## 2. Bike delivery
 
 - We deliver nationwide using our own driver and van. We do not use third-party couriers for bikes.
-- Delivery is priced per mile by road from our showroom at [rate] per mile, with a minimum charge of [amount]. We confirm the exact price before we book your delivery.
+- Delivery is priced per mile by road from our showroom. We confirm the exact price with you before we book your delivery.
 - For islands and remote areas, please call us before you reserve.
 - The delivery charge is paid with the balance, before the bike leaves us.
 
@@ -31,7 +31,7 @@ The bike becomes your responsibility once it has been handed over to you or coll
 ## 6. Accessories
 
 - UK postage is £4.99, or free on orders over £75. Tracked delivery is used and we text you the tracking number.
-- We usually dispatch within [1 to 2] working days.
+- We dispatch your order as soon as we can and text you the tracking number when it is on its way.
 - You can also collect your order from the showroom.
 
 ## 7. Contact
